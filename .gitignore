@@ -2,9 +2,24 @@ node_modules/
 dist/
 .firebase/
 .vscode/
+.wrangler/
+coverage/
+.nyc_output/
 firebase-debug.log
 .DS_Store
+
+# Local environment files (keep the documented example only)
 .env
 .env.*
+!.env.example
+.dev.vars*
 !.dev.vars.example
-.dev.vars
+
+# Private credentials and service-account material
+secrets/
+service-account*.json
+firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
