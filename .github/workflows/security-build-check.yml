@@ -1,0 +1,29 @@
+name: Security hardening checks
+
+on:
+  push:
+    branches: [security/hardening-prep]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build the website
+        run: npm run build
+      - name: Validate Cloudflare Worker without deploying
+        run: npx wrangler deploy --dry-run
