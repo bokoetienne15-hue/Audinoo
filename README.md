@@ -31,3 +31,22 @@ Pour développer le Worker localement, copie `.dev.vars.example` vers `.dev.vars
 > Audinoo est une vision d'Etienne Boko : une vision africaine, une ambition mondiale et une nouvelle manière de transformer les idées en musique.
 
 Audinoo représente ainsi bien plus qu'un simple outil : c'est un espace d'expression, d'expérimentation et d'innovation pour la nouvelle génération de créateurs musicaux.
+
+## Communauté et contributions
+
+Audinoo souhaite construire une communauté internationale de créateurs, développeurs et passionnés de musique assistée par l'IA.
+
+- [Contribuer au projet](CONTRIBUTING.md) — lire les règles avant de proposer une contribution.
+- [Code de conduite](CODE_OF_CONDUCT.md) — participer dans un cadre respectueux.
+- [Signaler une vulnérabilité](SECURITY.md) — procédure de signalement privé.
+- [Assistance et partenariats](SUPPORT.md) — contact et demandes générales.
+- [Signaler un bug](https://github.com/bokoetienne15-hue/Audinoo/issues/new?template=bug_report.md).
+- [Proposer une fonctionnalité](https://github.com/bokoetienne15-hue/Audinoo/issues/new?template=feature_request.md).
+
+### Modèle hybride et propriété du projet
+
+Le dépôt est public afin de présenter le projet, recueillir des retours et développer une communauté. **Cela ne signifie pas que l'ensemble du code est open source.** Audinoo reste actuellement un projet propriétaire à modèle hybride. Aucun fichier de licence open source n'est publié à ce jour : la visibilité publique du dépôt ne constitue donc pas une autorisation générale de copier, redistribuer, modifier ou exploiter commercialement son code.
+
+Les contributions de documentation, rapports de bugs et propositions sont les bienvenues. Les contributions de code doivent être discutées et explicitement approuvées par le mainteneur avant toute soumission. Les éventuels composants communautaires open source seront identifiés séparément et accompagnés de leur propre licence.
+
+**Sécurité :** ne publiez jamais de clés API, mots de passe, jetons, données personnelles ou informations de paiement dans les issues, les commits ou les captures d'écran.
