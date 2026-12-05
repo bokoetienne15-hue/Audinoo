@@ -3963,3 +3963,22 @@ button.discovery-voice-card{display:flex!important;align-items:center!important;
 }
 
 .audinoo-verified-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:17px;height:17px;margin-left:7px;border-radius:50%;background:#1688f8;color:#fff;font:800 12px/1 'DM Sans',sans-serif;box-shadow:0 0 0 2px rgba(22,136,248,.16),0 0 12px rgba(22,136,248,.3);vertical-align:middle}.admin-verified-choice{display:flex!important;align-items:center;gap:10px;margin:8px 0!important;color:#d8e9ff!important}.admin-verified-choice input{width:17px;height:17px;accent-color:#1688f8}.admin-verified-choice span{font-size:13px}
+
+/* Offre de bienvenue : première chanson + clip offert */
+.audinoo-welcome-song-offer{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(4,4,13,.84);backdrop-filter:blur(14px)}
+.audinoo-welcome-song-offer[hidden]{display:none}
+.audinoo-welcome-song-card{position:relative;width:min(100%,440px);padding:30px 24px 22px;border:1px solid rgba(157,126,255,.32);border-radius:26px;background:radial-gradient(ellipse at 50% 0,rgba(115,76,255,.23),transparent 48%),#10101d;box-shadow:0 24px 90px rgba(0,0,0,.55);color:#fff;text-align:center;overflow:hidden}
+.audinoo-welcome-song-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.audinoo-welcome-song-badge{display:inline-flex;padding:8px 13px;border:1px solid rgba(169,142,255,.35);border-radius:999px;background:rgba(126,91,255,.14);color:#c7b7ff;font-size:11px;font-weight:800;letter-spacing:1.2px}
+.audinoo-welcome-song-art{height:132px;margin:20px 0 16px;display:grid;place-items:center;position:relative;border-radius:18px;background:radial-gradient(circle at 50% 50%,rgba(141,98,255,.45),transparent 45%),linear-gradient(135deg,#17152b,#28204a 55%,#10101d);font-size:68px;color:#c8b8ff}
+.audinoo-welcome-song-art span{position:absolute;right:calc(50% - 56px);bottom:22px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#9a72ff;color:white;font-size:14px;box-shadow:0 5px 24px rgba(154,114,255,.5)}
+.audinoo-welcome-song-card h2{margin:0 auto 10px;max-width:340px;font-size:27px;line-height:1.14;letter-spacing:-.7px}
+.audinoo-welcome-song-card p{margin:0 auto 18px;max-width:350px;color:#c7c5d8;font-size:14px;line-height:1.6}
+.audinoo-welcome-song-card p strong{color:#fff}
+.audinoo-welcome-song-price{display:grid;gap:4px;margin:0 0 18px;padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(255,255,255,.045)}
+.audinoo-welcome-song-price strong{font-size:28px;color:#b9a2ff}
+.audinoo-welcome-song-price span{font-size:12px;color:#d8d4eb}
+.audinoo-welcome-song-cta{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;padding:15px 18px;border:0;border-radius:14px;background:linear-gradient(100deg,#7853ed,#a16cff);color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 9px 26px rgba(120,83,237,.25)}
+.audinoo-welcome-song-note{display:block;margin:13px auto 0;max-width:340px;color:#9895ae;font-size:10px;line-height:1.5}
+.audinoo-welcome-song-later{margin-top:12px;padding:8px 14px;border:0;background:transparent;color:#b9b5ca;font-size:12px;cursor:pointer}
+@media(max-width:480px){.audinoo-welcome-song-card{padding:27px 19px 18px;border-radius:22px}.audinoo-welcome-song-card h2{font-size:24px}}
