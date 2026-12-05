@@ -6588,8 +6588,13 @@ function closeWelcomeSongOffer() { welcomeSongOfferOverlay.hidden = true }
 welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-close').addEventListener('click', closeWelcomeSongOffer)
 welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-later').addEventListener('click', closeWelcomeSongOffer)
 welcomeSongOfferOverlay.addEventListener('click', event => { if (event.target === welcomeSongOfferOverlay) closeWelcomeSongOffer() })
+let welcomeSongOfferMode = 'create'
 welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-create').addEventListener('click', () => {
   closeWelcomeSongOffer()
+  if (welcomeSongOfferMode === 'video') {
+    document.querySelector('.workspace-nav[href="#library"]')?.click()
+    return
+  }
   document.querySelector('#music-prompt')?.focus({ preventScroll: true })
   document.querySelector('#music-prompt')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 })
@@ -6599,6 +6604,19 @@ async function showWelcomeSongOffer(user) {
     const result = await callAudinooApi('/api/welcome-song-offer')
     if (auth.currentUser?.uid !== user.uid || result.eligible !== true) return
     welcomeSongOfferShownForUid = user.uid
+    const offerTitle = welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-title')
+    const offerCopy = welcomeSongOfferOverlay.querySelector('.audinoo-welcome-song-card p')
+    const offerCta = welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-create')
+    welcomeSongOfferMode = result.hasPendingWelcomeSong === true ? 'video' : 'create'
+    if (welcomeSongOfferMode === 'video') {
+      offerTitle.textContent = 'Ta vidéo musicale est offerte !'
+      offerCopy.textContent = 'Ta première chanson est enregistrée dans ta bibliothèque. Retrouve-la pour lancer ton clip sans payer de crédit vidéo.'
+      offerCta.textContent = 'Voir ma bibliothèque →'
+    } else {
+      offerTitle.textContent = 'Ta première chanson mérite son clip !'
+      offerCopy.innerHTML = 'Crée ta première chanson sur Audinoo et reçois <strong>sa vidéo musicale gratuitement</strong>.'
+      offerCta.textContent = 'Créer ma première chanson →'
+    }
     const show = () => {
       if (auth.currentUser?.uid !== user.uid || welcomeSongOfferShownForUid !== user.uid) return
       if (!whatsNewOverlay.hidden) { window.setTimeout(show, 1200); return }
