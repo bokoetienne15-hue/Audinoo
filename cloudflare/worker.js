@@ -1090,7 +1090,7 @@ async function welcomeSongOffer(request, db, user) {
   const generations = (rows || []).map(row => fromFields(row.document?.fields || {}))
   const hasPendingWelcomeSong = generations.some(item => item.welcomeVideoEligible === true)
   const eligible = profile.data?.welcomeVideoClaimed !== true && (generations.length === 0 || hasPendingWelcomeSong)
-  return response(200, { eligible, hasCreatedSong: generations.length > 0, videoOffer: eligible ? { price: 0, currency: 'XOF', firstSongPrice: 300 } : null })
+  return response(200, { eligible, hasCreatedSong: generations.length > 0, hasPendingWelcomeSong, videoOffer: eligible ? { price: 0, currency: 'XOF', firstSongPrice: 300 } : null })
 }
 async function createVideoForTrack(request, env, db, user) {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
