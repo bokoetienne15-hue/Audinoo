@@ -851,7 +851,7 @@ function renderHomeTracks() {
     const artist = document.createElement('small')
     const rawDuration = track.duration
     const durationText = typeof rawDuration === 'string' && rawDuration.includes(':') ? rawDuration : Number(rawDuration) > 0 ? Math.floor(Number(rawDuration) / 60) + ':' + String(Math.floor(Number(rawDuration) % 60)).padStart(2, '0') : ''
-    artist.textContent = 'Par ' + (String(track.creatorName || '').trim() || 'Créateur Audinoo') + ' · ' + (track.genre || 'Autre') + (durationText ? ' · ' + durationText : '')
+    artist.textContent = (track.isAdminUpload ? 'Généré sur Audinoo' : 'Par ' + (String(track.creatorName || '').trim() || 'Créateur Audinoo')) + ' · ' + (track.genre || 'Autre') + (durationText ? ' · ' + durationText : '')
     details.append(title, artist)
     const views = document.createElement('small')
     views.className = 'home-track-views'
@@ -889,7 +889,7 @@ function renderHomeTracks() {
 }
 function sortHomePublishedTracks() {
   const activeId = homePublishedTracks[homeActiveTrackIndex]?.id
-  homePublishedTracks.sort((a, b) => (Number(b.likesCount || 0) * 3 + Number(b.playCount || 0)) - (Number(a.likesCount || 0) * 3 + Number(a.playCount || 0)))
+  homePublishedTracks.sort((a, b) => { const ap = Number(a.homePosition || 0), bp = Number(b.homePosition || 0); if (ap > 0 && bp > 0) return ap - bp || (Number(b.likesCount || 0) * 3 + Number(b.playCount || 0)) - (Number(a.likesCount || 0) * 3 + Number(a.playCount || 0)); if (ap > 0) return -1; if (bp > 0) return 1; return (Number(b.likesCount || 0) * 3 + Number(b.playCount || 0)) - (Number(a.likesCount || 0) * 3 + Number(a.playCount || 0)) })
   if (activeId) homeActiveTrackIndex = homePublishedTracks.findIndex(track => track.id === activeId)
 }
 async function toggleHomeTrackLike(track, button) {
@@ -918,7 +918,7 @@ async function playHomeTrack(index) {
       homeActiveTrackIndex = index
       homePlayerAudio.src = track.audioUrl
       homePlayerTitle.textContent = track.title || 'Création Audinoo'
-      homePlayerCreator.textContent = 'Par ' + (String(track.creatorName || '').trim() || 'Créateur Audinoo')
+      homePlayerCreator.textContent = track.isAdminUpload ? 'Généré sur Audinoo' : 'Par ' + (String(track.creatorName || '').trim() || 'Créateur Audinoo')
       homePlayerCover.replaceChildren()
       homePlayerCover.classList.remove('is-missing')
       homePlayerCover.dataset.palette = homePaletteForTrack(track, index)
@@ -1869,7 +1869,7 @@ adminExportGroup.querySelector('.admin-export-actions').append(excelReportButton
 const adminNavigation = document.createElement('nav')
 adminNavigation.className = 'admin-section-nav'
 adminNavigation.setAttribute('aria-label', 'Rubriques de l’administration')
-adminNavigation.innerHTML = '<p class="admin-section-nav-title">CENTRE DE PILOTAGE</p><button type="button" class="admin-section-link is-active" data-admin-section="overview"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>Vue d’ensemble</button><button type="button" class="admin-section-link" data-admin-section="users"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/><path d="M17 11a4 4 0 1 0-1-7.9M17 14.5a4 4 0 0 1 4 4V20"/></svg></span>Utilisateurs</button><button type="button" class="admin-section-link" data-admin-section="generations"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Générations</button><button type="button" class="admin-section-link" data-admin-section="credits"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.7-1.8-1-3-1-1.8 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.3-1.2M12 5.5v13"/></svg></span>Crédits et offres</button><button type="button" class="admin-section-link" data-admin-section="communications"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Communication</button><button type="button" class="admin-section-link" data-admin-section="exports"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg></span>Rapports et exportations</button><button type="button" class="admin-section-link" data-admin-section="emails"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Emails &amp; Newsletter</button>'
+adminNavigation.innerHTML = '<p class="admin-section-nav-title">CENTRE DE PILOTAGE</p><button type="button" class="admin-section-link is-active" data-admin-section="overview"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></span>Vue d’ensemble</button><button type="button" class="admin-section-link" data-admin-section="users"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/><path d="M17 11a4 4 0 1 0-1-7.9M17 14.5a4 4 0 0 1 4 4V20"/></svg></span>Utilisateurs</button><button type="button" class="admin-section-link" data-admin-section="generations"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Générations</button><button type="button" class="admin-section-link" data-admin-section="home-songs"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Chansons de l’accueil</button><button type="button" class="admin-section-link" data-admin-section="credits"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.7-1.8-1-3-1-1.8 0-3 .8-3 2s1.1 1.8 3 2.2 3 1 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.3-1.2M12 5.5v13"/></svg></span>Crédits et offres</button><button type="button" class="admin-section-link" data-admin-section="communications"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Communication</button><button type="button" class="admin-section-link" data-admin-section="exports"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h8"/></svg></span>Rapports et exportations</button><button type="button" class="admin-section-link" data-admin-section="emails"><span class="admin-section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Emails &amp; Newsletter</button>'
 const adminContent = document.createElement('div')
 adminContent.className = 'admin-section-content'
 const adminShell = document.createElement('div')
@@ -1913,6 +1913,7 @@ const adminUsersSection = createAdminSection('users', 'Utilisateurs', 'Recherche
 const adminRetentionSection = createAdminSection('retention', 'Fidélisation', 'Mesure les retours des membres et leur activité depuis l’activation du suivi.')
 const adminFeedbackSection = createAdminSection('feedback', 'Avis des utilisateurs', 'Découvre les retours des membres après leur première écoute sur Audinoo.')
 const adminGenerationsSection = createAdminSection('generations', 'Générations musicales', 'Historique des créations enregistrées. La liste est limitée aux 1 000 dernières entrées synchronisées.')
+const adminHomeSongsSection = createAdminSection('home-songs', 'Chansons de l’accueil', 'Importe tes propres fichiers audio, publie-les sur l’accueil et choisis leur position.')
 const adminCreditsSection = createAdminSection('credits', 'Crédits et offres', 'Gestion de la promotion de bienvenue et des crédits gratuits.')
 const adminCommunicationSection = createAdminSection('communications', 'Communication', 'Suggestions reçues et annonces destinées aux utilisateurs.')
 const adminExportsSection = createAdminSection('exports', 'Rapports et exportations', 'Documents de suivi générés à partir des données disponibles.')
@@ -1936,6 +1937,7 @@ adminRetentionSection.innerHTML += '<div class="admin-retention-summary"><articl
 adminUsersSection.innerHTML += '<div class="admin-data-toolbar"><label class="admin-search-field"><span aria-hidden="true">⌕</span><input id="admin-user-search" type="search" placeholder="Rechercher un nom, e-mail ou pays…" autocomplete="off"></label><span class="admin-data-count" id="admin-user-count">Chargement…</span></div><div class="admin-data-table-wrap" tabindex="0" role="region" aria-label="Tableau des utilisateurs, faire défiler horizontalement pour voir toutes les colonnes"><table class="admin-data-table"><thead><tr><th>Utilisateur</th><th>Inscription</th><th>Pays</th><th>Identifiant</th></tr></thead><tbody id="admin-user-rows"><tr><td colspan="4">Chargement des profils…</td></tr></tbody></table></div>'
 adminEmailsSection.innerHTML += '<div class="admin-email-kpis"><article class="admin-stat-card"><span>ADRESSES DISPONIBLES</span><strong id="admin-email-total">—</strong><small>Comptes Firebase authentifiés</small></article><article class="admin-stat-card"><span>ADRESSES GMAIL</span><strong id="admin-email-gmail">—</strong><small>Comptes utilisant Gmail</small></article><article class="admin-stat-card"><span>NEWSLETTER AUTORISÉE</span><strong id="admin-email-consented">—</strong><small>Choix explicite enregistré par les membres</small></article></div><section class="admin-panel admin-email-panel"><div class="admin-panel-heading"><div><p>BASE DE CONTACTS</p><h2>Adresses e-mail des membres</h2></div><span class="admin-data-count" id="admin-email-count">Synchronisation…</span></div><p class="admin-panel-status">Toutes les adresses affichées proviennent des profils associés à un compte Firebase Authentication. Les contacts sans consentement restent exportables pour la gestion interne, mais ne doivent pas être ajoutés à une campagne marketing.</p><div class="admin-data-toolbar"><label class="admin-search-field"><span aria-hidden="true">⌕</span><input id="admin-email-search" type="search" placeholder="Rechercher un nom, une adresse ou un pays…" autocomplete="off"></label><label class="admin-email-filter"><span>Statut newsletter</span><select id="admin-email-filter"><option value="all">Tous les contacts</option><option value="subscribed">Abonnés autorisés</option><option value="not-subscribed">Non abonnés</option><option value="gmail">Gmail uniquement</option></select></label></div><div class="admin-email-export-actions"><button type="button" class="admin-export-button" id="admin-email-export-all">Télécharger tous les e-mails · CSV</button><button type="button" class="admin-export-button is-secondary" id="admin-email-export-consented">Exporter les abonnés autorisés</button></div><p class="admin-panel-status" id="admin-email-status" role="status">Chargement des contacts…</p><div class="admin-data-table-wrap" tabindex="0" role="region" aria-label="Répertoire des adresses e-mail"><table class="admin-data-table"><thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Pays</th><th>Newsletter</th><th>Date d’inscription</th></tr></thead><tbody id="admin-email-rows"><tr><td colspan="5">Chargement des contacts…</td></tr></tbody></table></div></section>'
 adminGenerationsSection.innerHTML += '<div class="admin-generation-tabs" role="tablist" aria-label="État des créations"><button type="button" class="admin-generation-tab is-active" data-generation-view="pending" role="tab" aria-selected="true">À vérifier</button><button type="button" class="admin-generation-tab" data-generation-view="published" role="tab" aria-selected="false">Publiées / validées</button></div><div class="admin-data-toolbar admin-generation-toolbar"><label class="admin-search-field"><span aria-hidden="true">⌕</span><input id="admin-generation-search" type="search" placeholder="Rechercher une chanson ou un créateur…" autocomplete="off"></label><label class="admin-generation-date-filter"><span>Journée</span><input id="admin-generation-date" type="date"></label><button class="admin-refresh-button" id="admin-refresh-generations" type="button">Actualiser</button><span class="admin-data-count" id="admin-generation-count">Chargement…</span></div><p class="admin-panel-status" id="admin-audio-status" role="status">Chargement des créations…</p><div class="admin-generation-cards" id="admin-generation-cards"><p class="admin-panel-status">Chargement des créations…</p></div>'
+adminHomeSongsSection.innerHTML += '<section class="admin-panel admin-home-song-upload"><div class="admin-panel-heading"><div><p>PUBLICATION OFFICIELLE</p><h2>Importer une chanson</h2></div></div><form id="admin-home-song-form" class="admin-notification-form"><label for="admin-home-song-title">Nom de la chanson</label><input id="admin-home-song-title" name="title" type="text" minlength="2" maxlength="100" placeholder="Titre de la chanson" required><label for="admin-home-song-file">Fichier audio</label><input id="admin-home-song-file" name="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.opus" required><label for="admin-home-song-genre">Catégorie musicale</label><select id="admin-home-song-genre" name="genre"><option>Autre</option><option>Pop</option><option>Afrobeat</option><option>Hip-Hop</option><option>R&amp;B</option><option>Gospel</option><option>Électro</option><option>Rock</option></select><label for="admin-home-song-position">Position sur l’accueil</label><input id="admin-home-song-position" name="position" type="number" min="1" max="1000" step="1" value="1" required><p class="admin-panel-status">La position 1 place la chanson en première place. Les autres chansons officielles sont décalées automatiquement. Le fichier audio est stocké dans le stockage Audinoo.</p><button class="admin-publish-button" type="submit">Importer et publier sur l’accueil <span aria-hidden="true">→</span></button><p class="admin-panel-status" id="admin-home-song-status" role="status" aria-live="polite"></p></form></section><section class="admin-panel"><div class="admin-panel-heading"><div><p>TES PUBLICATIONS</p><h2>Gérer les chansons importées</h2></div><button class="admin-refresh-button" id="admin-refresh-home-songs" type="button">Actualiser</button></div><p class="admin-panel-status">Tu peux modifier la position de chaque chanson ou la retirer de l’accueil. Les likes des utilisateurs restent enregistrés.</p><div class="admin-home-song-list admin-generation-cards" id="admin-home-song-list"><p class="admin-panel-status">Ouvre cette rubrique pour charger les chansons.</p></div></section>'
 adminAcquisitionSection.innerHTML += `<section class="admin-panel admin-acquisition-diagnostics"><div class="admin-panel-heading"><div><p>DIAGNOSTIC DU PARCOURS</p><h2>Où les visiteurs abandonnent-ils ?</h2></div><span class="admin-data-count" id="admin-acquisition-events-count">En direct</span></div><div class="admin-acquisition-funnel"><article><span>Page chargée</span><strong id="diag-page-loaded">—</strong></article><article><span>Clic inscription</span><strong id="diag-signup-clicked">—</strong></article><article><span>Fenêtre affichée</span><strong id="diag-signup-opened">—</strong></article><article><span>Formulaire envoyé</span><strong id="diag-signup-submitted">—</strong></article><article><span>Compte Firebase créé</span><strong id="diag-auth-created">—</strong></article><article><span>Profil enregistré</span><strong id="diag-profile-saved">—</strong></article><article><span>Inscription terminée</span><strong id="diag-signup-completed">—</strong></article><article><span>Échecs détectés</span><strong id="diag-signup-failed">—</strong></article></div><p class="admin-panel-status" id="admin-acquisition-events-status" role="status">Les étapes du parcours seront enregistrées après le déploiement de cette version.</p><div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Date</th><th>Source</th><th>Navigateur</th><th>Étape atteinte</th><th>Résultat / explication</th></tr></thead><tbody id="admin-acquisition-events-rows"><tr><td colspan="5">En attente des événements…</td></tr></tbody></table></div><p class="admin-panel-status">Aucune adresse e-mail, aucun mot de passe, nom, numéro de téléphone ou identifiant personnel n’est enregistré dans ce diagnostic. Les événements sont associés à une session anonyme.</p></section>`
 adminAcquisitionSection.innerHTML += '<div class="admin-acquisition-summary"><article class="admin-stat-card"><span>VISITEURS ENREGISTRÉS</span><strong id="admin-acquisition-visits">—</strong><small>Sessions uniques enregistrées dans Firebase</small></article><article class="admin-stat-card"><span>CLICS SUR S’INSCRIRE</span><strong id="admin-acquisition-clicks">—</strong><small>Une seule fois par session</small></article><article class="admin-stat-card"><span>TAUX DE CLIC</span><strong id="admin-acquisition-rate">—</strong><small>Visiteurs ayant ouvert l’inscription</small></article><article class="admin-stat-card"><span>COMPTES CRÉÉS</span><strong id="admin-acquisition-accounts">—</strong><small>Total des profils présents dans Firebase</small></article></div><section class="admin-panel admin-acquisition-sources"><div class="admin-panel-heading"><div><p>ORIGINE DU TRAFIC</p><h2>Visiteurs et inscriptions par source</h2></div><span class="admin-data-count" id="admin-acquisition-source-count">—</span></div><p class="admin-panel-status" id="admin-acquisition-status" role="status">En attente des données Firebase…</p><div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Source</th><th>Visiteurs</th><th>Clics sur S’inscrire</th><th>Taux de clic</th></tr></thead><tbody id="admin-acquisition-rows"><tr><td colspan="4">Chargement des données…</td></tr></tbody></table></div></section><p class="admin-panel-status">Les visites historiques enregistrées avant l’activation du suivi par source apparaissent comme « Non attribué ». Les chiffres concernent des sessions de navigateur, pas des personnes identifiées.</p>'
 adminRevenueSection.innerHTML += '<div class="admin-data-toolbar"><label class="admin-generation-date-filter"><span>Affichage</span><select id="admin-revenue-period"><option value="day">Par jour · 30 jours</option><option value="month">Par mois · 12 mois</option></select></label><label class="admin-generation-date-filter"><span>Pays</span><select id="admin-revenue-country"><option value="all">Tous les pays</option></select></label><button class="admin-refresh-button" id="admin-refresh-revenue" type="button">Actualiser</button><button class="admin-refresh-button" id="admin-reset-revenue" type="button">Remettre les compteurs à zéro</button></div><p class="admin-panel-status" id="admin-revenue-status" role="status">Les montants affichés incluent uniquement les paiements confirmés par FedaPay.</p><div class="admin-stats-grid"><article class="admin-stat-card"><span>Revenu total confirmé · FCFA</span><strong id="admin-revenue-total">—</strong><small>Toutes les catégories réunies</small></article><article class="admin-stat-card"><span>Paiements confirmés</span><strong id="admin-revenue-payments">—</strong></article><article class="admin-stat-card"><span>Crédits achetés</span><strong id="admin-revenue-credits-bought">—</strong></article><article class="admin-stat-card"><span>Crédits payants consommés</span><strong id="admin-revenue-credits-used">—</strong></article><article class="admin-stat-card"><span>Générations musicales</span><strong id="admin-revenue-paid-songs">—</strong></article><article class="admin-stat-card"><span>Clips vidéo terminés</span><strong id="admin-revenue-videos">—</strong></article><article class="admin-stat-card"><span>Packs de voix vendus</span><strong id="admin-revenue-voice-packs">—</strong></article><article class="admin-stat-card"><span>Réactivations vocales</span><strong id="admin-revenue-reactivations">—</strong></article><article class="admin-stat-card"><span>Coût API estimé · FCFA</span><strong id="admin-revenue-api-cost">—</strong><small id="admin-revenue-api-cost-detail">Estimation des générations et clips</small></article><article class="admin-stat-card"><span>Marge indicative · FCFA</span><strong id="admin-revenue-margin">—</strong><small>Avant frais non suivis et coûts vocaux</small></article><article class="admin-stat-card"><span>Téléchargements MP3 payés</span><strong id="admin-revenue-downloads">—</strong></article></div><section class="admin-panel"><div class="admin-panel-heading"><div><p>DÉTAIL DES RECETTES</p><h3>Paiements par fonctionnalité</h3></div><strong id="admin-revenue-breakdown-total">—</strong></div><div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Catégorie</th><th>Nombre</th><th>Montant confirmé</th></tr></thead><tbody id="admin-revenue-category-rows"><tr><td colspan="3">Chargement…</td></tr></tbody></table></div><p class="admin-panel-status">Un clip vidéo consomme un crédit déjà acheté : son coût d’achat est comptabilisé dans « Crédits musicaux », et n’est pas ajouté une seconde fois aux recettes vidéo. Les anciennes transactions Découverte restent visibles dans l’historique.</p></section><section class="admin-panel admin-chart-panel"><div class="admin-panel-heading"><div><p>ACTIVITÉ FINANCIÈRE</p><h3>Revenus confirmés</h3></div><strong id="admin-revenue-chart-total">—</strong></div><div class="admin-chart-wrap"><svg id="admin-revenue-chart" viewBox="0 0 720 250" role="img" aria-label="Graphique des revenus confirmés"></svg></div></section><section class="admin-panel"><div class="admin-panel-heading"><div><p>CRÉATIONS MUSICALES</p><h3>Chansons créées par pays</h3></div><strong id="admin-country-songs-total">—</strong></div><div class="admin-country-list" id="admin-paid-country-list"></div><p class="admin-panel-status">Les créations anciennes sans marqueur de paiement sont comptées dans l’activité totale, mais pas comme chansons financées par un crédit acheté.</p></section>'
@@ -1995,6 +1997,100 @@ adminPersonalNotificationForm.addEventListener('submit', async event => {
 const adminUserSearch = adminUsersSection.querySelector('#admin-user-search')
 const adminGenerationSearch = adminGenerationsSection.querySelector('#admin-generation-search')
 const adminGenerationDateFilter = adminGenerationsSection.querySelector('#admin-generation-date')
+const adminHomeSongForm = adminHomeSongsSection.querySelector('#admin-home-song-form')
+const adminHomeSongStatus = adminHomeSongsSection.querySelector('#admin-home-song-status')
+const adminHomeSongList = adminHomeSongsSection.querySelector('#admin-home-song-list')
+let adminHomeSongRecords = []
+async function loadAdminHomeSongs() {
+  if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) return
+  adminHomeSongStatus.textContent = 'Chargement des chansons importées…'
+  try {
+    const result = await callAudinooApi('/api/admin/home-songs')
+    adminHomeSongRecords = Array.isArray(result.songs) ? result.songs : []
+    renderAdminHomeSongs()
+    adminHomeSongStatus.textContent = adminHomeSongRecords.length + ' chanson(s) importée(s).'
+  } catch (error) {
+    adminHomeSongStatus.textContent = 'Chargement impossible : ' + error.message
+    adminHomeSongList.textContent = 'Impossible de récupérer les chansons importées.'
+  }
+}
+function renderAdminHomeSongs() {
+  const songs = [...adminHomeSongRecords].sort((a,b) => (Number(a.homePosition || 999999) - Number(b.homePosition || 999999)) || String(a.title || '').localeCompare(String(b.title || ''), 'fr'))
+  adminHomeSongList.replaceChildren()
+  if (!songs.length) {
+    const empty = document.createElement('p')
+    empty.className = 'admin-panel-status'
+    empty.textContent = 'Aucune chanson importée pour le moment.'
+    adminHomeSongList.append(empty)
+    return
+  }
+  songs.forEach(song => {
+    const card = document.createElement('article')
+    card.className = 'admin-home-song-card'
+    const info = document.createElement('div')
+    info.className = 'admin-home-song-info'
+    const title = document.createElement('strong')
+    title.textContent = song.title || 'Chanson sans titre'
+    const meta = document.createElement('small')
+    meta.textContent = (song.published ? 'Publiée' : 'Retirée de l’accueil') + ' · ' + Math.max(0, Number(song.likesCount || 0)) + ' likes · ' + (song.genre || 'Autre')
+    info.append(title, meta)
+    const controls = document.createElement('div')
+    controls.className = 'admin-home-song-controls'
+    const positionLabel = document.createElement('label')
+    positionLabel.textContent = 'Position'
+    const position = document.createElement('input')
+    position.type = 'number'; position.min = '1'; position.max = '1000'; position.step = '1'
+    position.value = String(Math.max(1, Number(song.homePosition || 1)))
+    position.setAttribute('aria-label', 'Position de ' + title.textContent)
+    const save = document.createElement('button')
+    save.type = 'button'; save.className = 'admin-refresh-button'; save.textContent = 'Enregistrer'
+    save.addEventListener('click', async () => {
+      const nextPosition = Number(position.value)
+      if (!Number.isInteger(nextPosition) || nextPosition < 1 || nextPosition > 1000) { adminHomeSongStatus.textContent = 'La position doit être un nombre entier entre 1 et 1000.'; return }
+      save.disabled = true; adminHomeSongStatus.textContent = 'Mise à jour de la position…'
+      try {
+        await callAudinooApi('/api/admin/home-songs/position', { method: 'POST', body: JSON.stringify({ trackId: song.id, position: nextPosition }) })
+        await loadAdminHomeSongs()
+        adminHomeSongStatus.textContent = 'Position de « ' + (song.title || 'la chanson') + ' » mise à jour.'
+      } catch (error) { adminHomeSongStatus.textContent = 'Modification impossible : ' + error.message; save.disabled = false }
+    })
+    positionLabel.append(position)
+    controls.append(positionLabel, save)
+    if (song.published) {
+      const unpublish = document.createElement('button')
+      unpublish.type = 'button'; unpublish.className = 'admin-refresh-button admin-home-song-unpublish'; unpublish.textContent = 'Retirer de l’accueil'
+      unpublish.addEventListener('click', async () => {
+        if (!window.confirm('Retirer « ' + (song.title || 'cette chanson') + ' » de l’accueil ? Les likes et le fichier seront conservés.')) return
+        unpublish.disabled = true; adminHomeSongStatus.textContent = 'Retrait de la chanson…'
+        try { await callAudinooApi('/api/admin/unpublish', { method: 'POST', body: JSON.stringify({ trackId: song.id }) }); await loadAdminHomeSongs(); adminHomeSongStatus.textContent = 'La chanson a été retirée de l’accueil.' }
+        catch (error) { adminHomeSongStatus.textContent = 'Retrait impossible : ' + error.message; unpublish.disabled = false }
+      })
+      controls.append(unpublish)
+    }
+    card.append(info, controls)
+    adminHomeSongList.append(card)
+  })
+}
+adminHomeSongForm.addEventListener('submit', async event => {
+  event.preventDefault()
+  if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) { adminHomeSongStatus.textContent = 'Accès administrateur requis.'; return }
+  const file = adminHomeSongForm.elements.audio.files?.[0]
+  const position = Number(adminHomeSongForm.elements.position.value)
+  if (!file) { adminHomeSongStatus.textContent = 'Choisis un fichier audio.'; return }
+  if (file.size > 50 * 1024 * 1024) { adminHomeSongStatus.textContent = 'Le fichier dépasse la limite de 50 Mo.'; return }
+  if (!Number.isInteger(position) || position < 1 || position > 1000) { adminHomeSongStatus.textContent = 'La position doit être comprise entre 1 et 1000.'; return }
+  const submit = adminHomeSongForm.querySelector('button[type="submit"]')
+  submit.disabled = true; submit.textContent = 'Importation en cours…'; adminHomeSongStatus.textContent = 'Envoi du fichier audio et publication…'
+  try {
+    const data = new FormData(adminHomeSongForm)
+    const result = await callAudinooApi('/api/admin/home-songs', { method: 'POST', body: data })
+    adminHomeSongForm.reset(); adminHomeSongForm.elements.position.value = '1'; adminHomeSongForm.elements.genre.value = 'Autre'
+    adminHomeSongStatus.textContent = '« ' + (result.title || 'La chanson') + ' » est publiée sur l’accueil à la position ' + result.position + '.'
+    await loadAdminHomeSongs()
+  } catch (error) { adminHomeSongStatus.textContent = 'Publication impossible : ' + error.message; console.error('[Audinoo admin home song]', error) }
+  finally { submit.disabled = false; submit.innerHTML = 'Importer et publier sur l’accueil <span aria-hidden="true">→</span>' }
+})
+adminHomeSongsSection.querySelector('#admin-refresh-home-songs').addEventListener('click', () => void loadAdminHomeSongs())
 function adminGenerationMatchesDay(item) {
   if (!adminGenerationDateFilter.value) return true
   const date = item.createdAt ? new Date(item.createdAt) : null
@@ -2795,6 +2891,7 @@ adminNavigation.addEventListener('click', (event) => {
   if (button.dataset.adminSection === 'generations') {
     void loadAdminGenerations()
   }
+  if (button.dataset.adminSection === 'home-songs') void loadAdminHomeSongs()
   if (button.dataset.adminSection === 'revenue') void loadAdminRevenue()
   if (button.dataset.adminSection === 'acquisition') renderAdminAcquisition()
   if (button.dataset.adminSection === 'emails') renderAdminEmailContacts()
