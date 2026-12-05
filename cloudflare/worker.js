@@ -1053,6 +1053,7 @@ async function generate(request, env, db, user) {
     const downloadIncluded = paidCreditUsed || l.data().creditType === 'discovery'
     tx.create(db.doc(profile + '/generations/' + taskId), { taskId, uid: user.uid, title: generationTitle.slice(0,80) || 'Sans titre', prompt: generationPrompt.slice(0,5000), ...(generationStyle ? { style: generationStyle.slice(0,1000) } : {}), ...(!customMode ? { originalIdea: prompt.slice(0,400) } : {}), state: 'PENDING', paidCreditUsed, downloadIncluded, welcomeVideoEligible: isFirstGenerationForAccount && paidCreditUsed, createdAt: SERVER_TIMESTAMP, expiresAt })
   })
+  libraryResponseCache.delete(user.uid)
   return response(202, { taskId, status: 'PENDING', freeCreditUsed: true,  })
 }
 async function releaseVideoCredit(db, uid, lockPath) {
@@ -1077,7 +1078,9 @@ async function releaseVideoCredit(db, uid, lockPath) {
     }
     tx.delete(lockRef)
   })
-}async function welcomeSongOffer(request, db, user) {
+  libraryResponseCache.delete(uid)
+}
+async function welcomeSongOffer(request, db, user) {
   if (request.method !== 'GET') return response(405, { error: 'method-not-allowed' })
   const [profile, rows] = await Promise.all([
     db.get('users/' + user.uid),
@@ -1183,6 +1186,7 @@ async function createVideoForTrack(request, env, db, user) {
     tx.create(db.doc('videoTasks/' + videoTaskId), { uid: user.uid, taskId, trackIndex, createdAt: SERVER_TIMESTAMP })
     tx.delete(lockRef)
   })
+  libraryResponseCache.delete(user.uid)
   return response(202, { status: 'PENDING', videoTaskId })
 }
 async function refundFailedVideo(db, uid, path, trackIndex, providerTaskId, message) {
@@ -1979,7 +1983,7 @@ async function library(request, env, db, user) {
   const generations = owned.map(row => {
     const x = fromFields(row.document.fields || {})
     const createdAt = x.createdAt instanceof Date ? x.createdAt : null
-    return { taskId:x.taskId, title:x.title || '', prompt:x.prompt || '', status:x.state || 'PENDING', downloadIncluded:x.downloadIncluded === true, tracks:Array.isArray(x.tracks) ? x.tracks.map((track,index) => ({ ...track, downloadPurchased:track.downloadPurchased === true || x.downloadIncluded === true, coverImageUrl:track.imageUrl || '', audioUrl:track.r2Key ? '/api/my-audio?taskId=' + encodeURIComponent(x.taskId) + '&track=' + index : track.audioUrl, videoTaskId:track.videoTaskId || '', videoStatus:track.videoStatus || '', videoUrl:track.videoKey ? '/api/my-video?taskId=' + encodeURIComponent(x.taskId) + '&track=' + index : '', videoError:track.videoError || '' })) : [], createdAt:createdAt?.toISOString() || null, expiresAt:x.expiresAt instanceof Date ? x.expiresAt.toISOString() : null }
+    return { taskId:x.taskId, title:x.title || '', prompt:x.prompt || '', status:x.state || 'PENDING', downloadIncluded:x.downloadIncluded === true, welcomeVideoEligible:x.welcomeVideoEligible === true, tracks:Array.isArray(x.tracks) ? x.tracks.map((track,index) => ({ ...track, downloadPurchased:track.downloadPurchased === true || x.downloadIncluded === true, coverImageUrl:track.imageUrl || '', audioUrl:track.r2Key ? '/api/my-audio?taskId=' + encodeURIComponent(x.taskId) + '&track=' + index : track.audioUrl, videoTaskId:track.videoTaskId || '', videoStatus:track.videoStatus || '', videoUrl:track.videoKey ? '/api/my-video?taskId=' + encodeURIComponent(x.taskId) + '&track=' + index : '', videoError:track.videoError || '' })) : [], createdAt:createdAt?.toISOString() || null, expiresAt:x.expiresAt instanceof Date ? x.expiresAt.toISOString() : null }
   }).filter(item => item.createdAt && Date.parse(item.createdAt) > cutoff)
   libraryResponseCache.set(user.uid, { generations, expiresAt: Date.now() + LIBRARY_CACHE_TTL_MS })
   if (libraryResponseCache.size > 500) {
