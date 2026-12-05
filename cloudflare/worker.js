@@ -1685,7 +1685,7 @@ async function publicTracks(request, db, user = null) {
     const realPlays = Math.max(0, Number(track.playCount || 0))
     return {
       id: track.id, title: track.title, creatorName: String(track.creatorName || 'Créateur Audinoo'), imageUrl: track.imageUrl || '',
-      isAdminUpload: track.isAdminUpload === true, homePosition: Math.max(0, Number(track.homePosition || 0)),
+      isAudinooVerified: track.isAudinooVerified === true, isAdminUpload: track.isAdminUpload === true, homePosition: Math.max(0, Number(track.homePosition || 0)),
       coverPalette: track.coverPalette || 'violet', genre: track.genre || 'Autre', duration: track.duration || null,
       likesCount: displayMode === 'custom' ? Math.max(0, Number(track.customLikesCount ?? realLikes)) : realLikes,
       playCount: displayMode === 'custom' ? Math.max(0, Number(track.customPlayCount ?? realPlays)) : realPlays,
@@ -1799,6 +1799,27 @@ async function loadAdminHomeSongRows(db) {
     return song
   }).filter(song => song.isAdminUpload === true)
 }
+async function adminSongVerification(request, db, user) {
+  if (request.method !== 'GET' && request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
+  if (!(await adminAllowed(db, user.uid))) return response(403, { error: 'admin-required' })
+  if (request.method === 'GET') {
+    const rows = await db.runQuery({ from: [{ collectionId: 'publishedTracks' }], orderBy: [{ field: { fieldPath: 'publishedAt' }, direction: 'DESCENDING' }], limit: 1000 })
+    const songs = (rows || []).filter(row => row.document).map(row => {
+      const song = fromFields(row.document.fields || {})
+      song.id = song.id || row.document.name.split('/').pop()
+      return song
+    }).filter(song => song.published === true).map(song => ({ id: song.id, title: song.title || 'Chanson sans titre', isAdminUpload: song.isAdminUpload === true, isAudinooVerified: song.isAudinooVerified === true }))
+    return response(200, { songs })
+  }
+  const body = await request.json().catch(() => ({}))
+  const id = String(body.trackId || '')
+  if (!/^[a-zA-Z0-9_-]{1,200}$/.test(id) || typeof body.verified !== 'boolean') return response(400, { error: 'invalid-verification-request' })
+  const path = 'publishedTracks/' + id
+  const track = await db.get(path)
+  if (!track.exists || track.data.published !== true) return response(404, { error: 'track-not-found' })
+  await db.set(path, { isAudinooVerified: body.verified, verifiedAt: body.verified ? new Date() : null, verifiedBy: body.verified ? user.uid : null }, true)
+  return response(200, { saved: true, trackId: id, verified: body.verified })
+}
 async function adminHomeSongs(request, env, db, user) {
   if (request.method !== 'GET' && request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!(await adminAllowed(db, user.uid))) return response(403, { error: 'admin-required' })
@@ -1834,7 +1855,7 @@ async function adminHomeSongs(request, env, db, user) {
   })
   const palettes = ['violet', 'ocean', 'sunset', 'electric', 'rose', 'lime']
   const song = {
-    id, title, creatorName: 'Généré sur Audinoo', isAdminUpload: true,
+    id, title, creatorName: 'Généré sur Audinoo', isAdminUpload: true, isAudinooVerified: form.get('verified') === 'true',
     imageUrl: '', coverPalette: palettes[songs.length % palettes.length],
     genre: allowedGenres.has(genreValue) ? genreValue : 'Autre',
     r2Key: key, published: true, publishedAt: new Date(),
@@ -2203,6 +2224,7 @@ export default {
       if (url.pathname === '/api/whats-new/claim') return await claimWhatsNewDisplay(request,db,user)
       if (url.pathname === '/api/admin/home-engagement') return await adminHomeEngagement(request,db,user)
       if (url.pathname === '/api/admin/home-songs') return await adminHomeSongs(request,env,db,user)
+      if (url.pathname === '/api/admin/song-verification') return await adminSongVerification(request,db,user)
       if (url.pathname === '/api/admin/home-songs/position') return await updateAdminHomeSongPosition(request,db,user)
       if (url.pathname === '/api/tracks/engagement') return await trackEngagement(request, db, user)
       if (url.pathname === '/api/admin/publish') return await publishTrack(request,env,db,user)
