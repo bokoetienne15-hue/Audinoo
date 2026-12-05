@@ -5205,7 +5205,7 @@ function renderLibraryGeneration(generation) {
         const action = document.createElement('button')
         action.type = 'button'
         action.className = 'library-video-get-button'
-        action.textContent = track.videoTaskId ? 'Vérifier le clip' : 'Créer le clip · 1 crédit (300 FCFA)'
+        action.textContent = track.videoTaskId ? 'Vérifier le clip' : generation.welcomeVideoEligible === true ? 'Créer ma vidéo offerte 🎁' : 'Créer le clip · 1 crédit (300 FCFA)'
         action.addEventListener('click', () => { void createOrCheckLibraryVideo(taskId, index, track, action) })
         card.append(cover, info, action)
       }
@@ -6575,6 +6575,41 @@ async function showWhatsNewForLogin(user) {
   try { window.localStorage.setItem(storageKey, String(shown + 1)) } catch (_) {}
   display()
 }
+const welcomeSongOfferOverlay = document.createElement('section')
+welcomeSongOfferOverlay.className = 'audinoo-welcome-song-offer'
+welcomeSongOfferOverlay.hidden = true
+welcomeSongOfferOverlay.setAttribute('role', 'dialog')
+welcomeSongOfferOverlay.setAttribute('aria-modal', 'true')
+welcomeSongOfferOverlay.setAttribute('aria-labelledby', 'audinoo-welcome-song-title')
+welcomeSongOfferOverlay.innerHTML = '<div class="audinoo-welcome-song-card"><button class="audinoo-welcome-song-close" id="audinoo-welcome-song-close" type="button" aria-label="Fermer">×</button><span class="audinoo-welcome-song-badge">✦ OFFRE DE BIENVENUE</span><div class="audinoo-welcome-song-art" aria-hidden="true">♫ <span>▶</span></div><h2 id="audinoo-welcome-song-title">Ta première chanson mérite son clip&nbsp;!</h2><p>Crée ta première chanson sur Audinoo et reçois <strong>sa vidéo musicale gratuitement</strong>.</p><div class="audinoo-welcome-song-price"><strong>300 FCFA</strong><span>1 chanson + 1 vidéo offerte</span></div><button class="audinoo-welcome-song-cta" id="audinoo-welcome-song-create" type="button">Créer ma première chanson <span aria-hidden="true">→</span></button><small class="audinoo-welcome-song-note">Offre unique par compte. La vidéo est à générer depuis ta bibliothèque après la création réussie de ta chanson.</small><button class="audinoo-welcome-song-later" id="audinoo-welcome-song-later" type="button">Plus tard</button></div>'
+workspace.append(welcomeSongOfferOverlay)
+let welcomeSongOfferShownForUid = ''
+function closeWelcomeSongOffer() { welcomeSongOfferOverlay.hidden = true }
+welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-close').addEventListener('click', closeWelcomeSongOffer)
+welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-later').addEventListener('click', closeWelcomeSongOffer)
+welcomeSongOfferOverlay.addEventListener('click', event => { if (event.target === welcomeSongOfferOverlay) closeWelcomeSongOffer() })
+welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-create').addEventListener('click', () => {
+  closeWelcomeSongOffer()
+  document.querySelector('#music-prompt')?.focus({ preventScroll: true })
+  document.querySelector('#music-prompt')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+})
+async function showWelcomeSongOffer(user) {
+  if (!user?.uid || welcomeSongOfferShownForUid === user.uid) return
+  try {
+    const result = await callAudinooApi('/api/welcome-song-offer')
+    if (auth.currentUser?.uid !== user.uid || result.eligible !== true) return
+    welcomeSongOfferShownForUid = user.uid
+    const show = () => {
+      if (auth.currentUser?.uid !== user.uid || welcomeSongOfferShownForUid !== user.uid) return
+      if (!whatsNewOverlay.hidden) { window.setTimeout(show, 1200); return }
+      welcomeSongOfferOverlay.hidden = false
+      welcomeSongOfferOverlay.querySelector('#audinoo-welcome-song-close')?.focus()
+    }
+    window.setTimeout(show, 700)
+  } catch (error) {
+    console.warn('[Audinoo offre première chanson] Vérification impossible', error)
+  }
+}
 function closeWhatsNew() { whatsNewOverlay.hidden = true }
 whatsNewOverlay.querySelector('#audinoo-whats-new-close').addEventListener('click', closeWhatsNew)
 whatsNewOverlay.querySelector('#audinoo-whats-new-discover').addEventListener('click', () => {
@@ -6711,12 +6746,15 @@ function openWorkspace(profile) {
   workspace.hidden = false
   document.body.classList.add('in-workspace')
   window.history.replaceState(null, '', '#studio')
+  void showWelcomeSongOffer(auth.currentUser || profile)
 }
 
 function openLanding() {
   stopUserPresence()
   adminSidebarButton.hidden = true
   verifiedAdminUid = null
+  welcomeSongOfferShownForUid = ''
+  closeWelcomeSongOffer()
   workspace.classList.remove('is-plan-checking', 'is-discovery-active')
   workspaceCredits.hidden = false
   workspaceMobileCredit.hidden = false
