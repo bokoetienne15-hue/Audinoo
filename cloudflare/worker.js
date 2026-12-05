@@ -1685,6 +1685,7 @@ async function publicTracks(request, db, user = null) {
     const realPlays = Math.max(0, Number(track.playCount || 0))
     return {
       id: track.id, title: track.title, creatorName: String(track.creatorName || 'Créateur Audinoo'), imageUrl: track.imageUrl || '',
+      isAdminUpload: track.isAdminUpload === true, homePosition: Math.max(0, Number(track.homePosition || 0)),
       coverPalette: track.coverPalette || 'violet', genre: track.genre || 'Autre', duration: track.duration || null,
       likesCount: displayMode === 'custom' ? Math.max(0, Number(track.customLikesCount ?? realLikes)) : realLikes,
       playCount: displayMode === 'custom' ? Math.max(0, Number(track.customPlayCount ?? realPlays)) : realPlays,
@@ -1692,7 +1693,7 @@ async function publicTracks(request, db, user = null) {
       audioUrl: '/api/public-audio?id=' + encodeURIComponent(track.id), publishedAt: track.publishedAt || null
     }
   })
-  enriched.sort((a, b) => (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount) || new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
+  enriched.sort((a, b) => { const ap = Number(a.homePosition || 0), bp = Number(b.homePosition || 0); if (ap > 0 && bp > 0) return ap - bp || (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount); if (ap > 0) return -1; if (bp > 0) return 1; return (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount) || new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0) })
   return new Response(JSON.stringify({ tracks: enriched.slice(0, 40), displayMode }), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } })
 }
 async function trackEngagement(request, db, user) {
@@ -1789,6 +1790,93 @@ async function adminHomeEngagement(request, db, user) {
     await db.set(path, { customLikesCount: likes, customPlayCount: plays, statsUpdatedAt: new Date(), statsUpdatedBy: user.uid }, true)
   }
   return response(200, { saved: true })
+}
+async function loadAdminHomeSongRows(db) {
+  const rows = await db.runQuery({ from: [{ collectionId: 'publishedTracks' }], orderBy: [{ field: { fieldPath: 'publishedAt' }, direction: 'DESCENDING' }], limit: 1000 })
+  return (rows || []).filter(row => row.document).map(row => {
+    const song = fromFields(row.document.fields || {})
+    song.id = song.id || row.document.name.split('/').pop()
+    return song
+  }).filter(song => song.isAdminUpload === true)
+}
+async function adminHomeSongs(request, env, db, user) {
+  if (request.method !== 'GET' && request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
+  if (!(await adminAllowed(db, user.uid))) return response(403, { error: 'admin-required' })
+  if (request.method === 'GET') {
+    const songs = await loadAdminHomeSongRows(db)
+    return response(200, { songs: songs.map(song => ({
+      id: song.id, title: song.title || 'Chanson sans titre', genre: song.genre || 'Autre',
+      homePosition: Math.max(0, Number(song.homePosition || 0)), published: song.published === true,
+      likesCount: Math.max(0, Number(song.likesCount || 0)), playCount: Math.max(0, Number(song.playCount || 0))
+    })) })
+  }
+  if (!env.AUDIO_BUCKET) return response(503, { error: 'audio-storage-not-configured' })
+  const form = await request.formData()
+  const file = form.get('audio')
+  const title = String(form.get('title') || '').trim()
+  const position = Number(form.get('position'))
+  const genreValue = String(form.get('genre') || 'Autre')
+  const allowedGenres = new Set(['Pop','Afrobeat','Hip-Hop','R&B','Gospel','Électro','Rock','Autre'])
+  if (title.length < 2 || title.length > 100) return response(400, { error: 'invalid-song-title' })
+  if (!Number.isInteger(position) || position < 1 || position > 1000) return response(400, { error: 'invalid-song-position' })
+  if (!file || typeof file.stream !== 'function' || !Number.isFinite(file.size) || file.size < 1) return response(400, { error: 'audio-file-required' })
+  if (file.size > 50 * 1024 * 1024) return response(413, { error: 'audio-file-too-large' })
+  const extension = String(file.name || '').split('.').pop().toLowerCase()
+  const mimeByExtension = { mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', aac: 'audio/aac', flac: 'audio/flac', opus: 'audio/opus', webm: 'audio/webm' }
+  const contentType = String(file.type || '').toLowerCase().startsWith('audio/') ? file.type : mimeByExtension[extension]
+  if (!contentType) return response(415, { error: 'unsupported-audio-format' })
+  const id = 'admin-' + crypto.randomUUID().replace(/-/g, '')
+  const key = 'public/admin/' + id + '.audio'
+  const songs = await loadAdminHomeSongRows(db)
+  const writes = []
+  songs.filter(song => song.published === true && Number(song.homePosition || 0) >= position).forEach(song => {
+    writes.push(db.writeSet('publishedTracks/' + song.id, { homePosition: Number(song.homePosition || 0) + 1 }, true))
+  })
+  const palettes = ['violet', 'ocean', 'sunset', 'electric', 'rose', 'lime']
+  const song = {
+    id, title, creatorName: 'Généré sur Audinoo', isAdminUpload: true,
+    imageUrl: '', coverPalette: palettes[songs.length % palettes.length],
+    genre: allowedGenres.has(genreValue) ? genreValue : 'Autre',
+    r2Key: key, published: true, publishedAt: new Date(),
+    homePosition: position, likesCount: 0, playCount: 0
+  }
+  await env.AUDIO_BUCKET.put(key, file.stream(), {
+    httpMetadata: { contentType, cacheControl: 'public, max-age=3600' },
+    customMetadata: { uploadedBy: user.uid, title: title.slice(0, 100), source: 'admin-home-song' }
+  })
+  try {
+    writes.push(db.writeSet('publishedTracks/' + id, song, false))
+    await db.commit(writes)
+  } catch (error) {
+    try { await env.AUDIO_BUCKET.delete(key) } catch {}
+    throw error
+  }
+  return response(200, { published: true, id, title, position, genre: song.genre })
+}
+async function updateAdminHomeSongPosition(request, db, user) {
+  if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
+  if (!(await adminAllowed(db, user.uid))) return response(403, { error: 'admin-required' })
+  const body = await request.json().catch(() => ({}))
+  const id = String(body.trackId || '')
+  const position = Number(body.position)
+  if (!/^[a-zA-Z0-9_-]{1,200}$/.test(id) || !Number.isInteger(position) || position < 1 || position > 1000) return response(400, { error: 'invalid-song-position' })
+  const songs = await loadAdminHomeSongRows(db)
+  const target = songs.find(song => song.id === id)
+  if (!target || target.published !== true) return response(404, { error: 'track-not-found' })
+  const current = Math.max(0, Number(target.homePosition || 0))
+  const writes = []
+  songs.filter(song => song.published === true && song.id !== id).forEach(song => {
+    const oldPosition = Math.max(0, Number(song.homePosition || 0))
+    if (!oldPosition) return
+    let nextPosition = oldPosition
+    if (!current && oldPosition >= position) nextPosition = oldPosition + 1
+    else if (current && position < current && oldPosition >= position && oldPosition < current) nextPosition = oldPosition + 1
+    else if (current && position > current && oldPosition > current && oldPosition <= position) nextPosition = oldPosition - 1
+    if (nextPosition !== oldPosition) writes.push(db.writeSet('publishedTracks/' + song.id, { homePosition: nextPosition }, true))
+  })
+  writes.push(db.writeSet('publishedTracks/' + id, { homePosition: position, positionUpdatedAt: new Date(), positionUpdatedBy: user.uid }, true))
+  await db.commit(writes)
+  return response(200, { saved: true, trackId: id, position })
 }
 async function publicAudio(request, env, db) {
   const id = new URL(request.url).searchParams.get('id')
@@ -2114,6 +2202,8 @@ export default {
       if (url.pathname === '/api/admin/acquisition') return await adminAcquisition(request,db,user)
       if (url.pathname === '/api/whats-new/claim') return await claimWhatsNewDisplay(request,db,user)
       if (url.pathname === '/api/admin/home-engagement') return await adminHomeEngagement(request,db,user)
+      if (url.pathname === '/api/admin/home-songs') return await adminHomeSongs(request,env,db,user)
+      if (url.pathname === '/api/admin/home-songs/position') return await updateAdminHomeSongPosition(request,db,user)
       if (url.pathname === '/api/tracks/engagement') return await trackEngagement(request, db, user)
       if (url.pathname === '/api/admin/publish') return await publishTrack(request,env,db,user)
       if (url.pathname === '/api/admin/unpublish') return await unpublishTrack(request,db,user)
@@ -2127,6 +2217,7 @@ export default {
         return response(status, { error: allowedPaymentErrors.has(e.message) ? e.message : 'payment-processing-failed' })
       }
       if (url.pathname === '/api/profile-photo') return response(status, { error: status === 401 ? 'invalid-session' : 'profile-photo-operation-failed' })
+      if (url.pathname.startsWith('/api/admin/home-songs')) return response(status, { error: String(e?.message || 'home-song-operation-failed').slice(0, 120) })
       if (url.pathname.startsWith('/api/tracks/')) {
         const allowedTrackPaymentErrors = new Set([
           'fedapay-not-configured','fedapay-request-failed','fedapay-invalid-transaction','fedapay-checkout-unavailable',
