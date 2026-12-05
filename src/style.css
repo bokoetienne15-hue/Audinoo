@@ -3961,3 +3961,5 @@ button.discovery-voice-card{display:flex!important;align-items:center!important;
   .admin-home-song-controls { justify-content:flex-start; }
   .admin-home-song-controls input { width:84px; }
 }
+
+.audinoo-verified-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:17px;height:17px;margin-left:7px;border-radius:50%;background:#1688f8;color:#fff;font:800 12px/1 'DM Sans',sans-serif;box-shadow:0 0 0 2px rgba(22,136,248,.16),0 0 12px rgba(22,136,248,.3);vertical-align:middle}.admin-verified-choice{display:flex!important;align-items:center;gap:10px;margin:8px 0!important;color:#d8e9ff!important}.admin-verified-choice input{width:17px;height:17px;accent-color:#1688f8}.admin-verified-choice span{font-size:13px}
