@@ -2041,9 +2041,10 @@ function renderAdminHomeSongs() {
     const position = document.createElement('input')
     position.type = 'number'; position.min = '1'; position.max = '1000'; position.step = '1'
     position.value = String(Math.max(1, Number(song.homePosition || 1)))
+    position.disabled = !song.published
     position.setAttribute('aria-label', 'Position de ' + title.textContent)
     const save = document.createElement('button')
-    save.type = 'button'; save.className = 'admin-refresh-button'; save.textContent = 'Enregistrer'
+    save.type = 'button'; save.className = 'admin-refresh-button'; save.textContent = song.published ? 'Enregistrer' : 'Non publiée'; save.disabled = !song.published
     save.addEventListener('click', async () => {
       const nextPosition = Number(position.value)
       if (!Number.isInteger(nextPosition) || nextPosition < 1 || nextPosition > 1000) { adminHomeSongStatus.textContent = 'La position doit être un nombre entier entre 1 et 1000.'; return }
