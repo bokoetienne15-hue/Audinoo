@@ -960,6 +960,8 @@ async function generate(request, env, db, user) {
   if (customMode && !style) return response(400, { error: 'advanced-fields-required' })
   if (!customMode && prompt.length > 400) return response(400, { error: 'prompt-too-long' })
   await ensureFreeGenerationCounter(db)
+  const priorGenerationRows = await db.runQuery({ from: [{ collectionId: 'generations' }], limit: 1 }, 'users/' + user.uid)
+  const isFirstGenerationForAccount = (priorGenerationRows || []).length === 0
   const profile = 'users/' + user.uid, lock = 'generationLocks/' + user.uid, requestId = crypto.randomUUID()
   let campaign = null
   try {
@@ -1049,14 +1051,16 @@ async function generate(request, env, db, user) {
     tx.delete(db.doc(lock))
     const paidCreditUsed = l.data().creditType === 'paid'
     const downloadIncluded = paidCreditUsed || l.data().creditType === 'discovery'
-    tx.create(db.doc(profile + '/generations/' + taskId), { taskId, uid: user.uid, title: generationTitle.slice(0,80) || 'Sans titre', prompt: generationPrompt.slice(0,5000), ...(generationStyle ? { style: generationStyle.slice(0,1000) } : {}), ...(!customMode ? { originalIdea: prompt.slice(0,400) } : {}), state: 'PENDING', paidCreditUsed, downloadIncluded, createdAt: SERVER_TIMESTAMP, expiresAt })
+    tx.create(db.doc(profile + '/generations/' + taskId), { taskId, uid: user.uid, title: generationTitle.slice(0,80) || 'Sans titre', prompt: generationPrompt.slice(0,5000), ...(generationStyle ? { style: generationStyle.slice(0,1000) } : {}), ...(!customMode ? { originalIdea: prompt.slice(0,400) } : {}), state: 'PENDING', paidCreditUsed, downloadIncluded, welcomeVideoEligible: isFirstGenerationForAccount && paidCreditUsed, createdAt: SERVER_TIMESTAMP, expiresAt })
   })
   return response(202, { taskId, status: 'PENDING', freeCreditUsed: true,  })
 }
 async function releaseVideoCredit(db, uid, lockPath) {
   const profileRef = db.doc('users/' + uid), lockRef = db.doc(lockPath), policyRef = db.doc('settings/credits')
+  const initialLock = await db.get(lockPath)
+  const generationRef = initialLock.exists ? db.doc('users/' + uid + '/generations/' + initialLock.data.taskId) : null
   await db.runTransaction(async tx => {
-    const [profile, lock, policy] = await Promise.all([tx.get(profileRef), tx.get(lockRef), tx.get(policyRef)])
+    const [profile, lock, policy, generation] = await Promise.all([tx.get(profileRef), tx.get(lockRef), tx.get(policyRef), generationRef ? tx.get(generationRef) : Promise.resolve(null)])
     if (!lock.exists || lock.data().uid !== uid) return
     const creditType = String(lock.data().creditType || 'paid')
     if (creditType === 'paid' && profile.exists) tx.update(profileRef, { paidCredits: Math.max(0, Number(profile.data().paidCredits || 0)) + 1, updatedAt: SERVER_TIMESTAMP })
@@ -1067,9 +1071,25 @@ async function releaseVideoCredit(db, uid, lockPath) {
     if (creditType === 'free' && policy.exists && policy.data().freeGenerationCampaignId === lock.data().campaignId) {
       tx.update(policyRef, { freeGenerationReservations: Math.max(0, Number(policy.data().freeGenerationReservations || 0) - 1) })
     }
+    if (creditType === 'welcome') {
+      tx.update(profileRef, { welcomeVideoClaimed: false, welcomeVideoClaimedAt: null, updatedAt: SERVER_TIMESTAMP })
+      if (generation?.exists) tx.update(generationRef, { welcomeVideoEligible: true, welcomeVideoClaimed: false })
+    }
     tx.delete(lockRef)
   })
-}async function createVideoForTrack(request, env, db, user) {
+}async function welcomeSongOffer(request, db, user) {
+  if (request.method !== 'GET') return response(405, { error: 'method-not-allowed' })
+  const [profile, rows] = await Promise.all([
+    db.get('users/' + user.uid),
+    db.runQuery({ from: [{ collectionId: 'generations' }], limit: 1000 }, 'users/' + user.uid)
+  ])
+  if (!profile.exists) return response(404, { error: 'profile-not-found' })
+  const generations = (rows || []).map(row => fromFields(row.document?.fields || {}))
+  const hasPendingWelcomeSong = generations.some(item => item.welcomeVideoEligible === true)
+  const eligible = profile.data?.welcomeVideoClaimed !== true && (generations.length === 0 || hasPendingWelcomeSong)
+  return response(200, { eligible, hasCreatedSong: generations.length > 0, videoOffer: eligible ? { price: 0, currency: 'XOF', firstSongPrice: 300 } : null })
+}
+async function createVideoForTrack(request, env, db, user) {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!env.SUNOAPI_KEY) return response(503, { error: 'music-provider-not-configured' })
   if (!env.AUDIO_BUCKET) return response(503, { error: 'video-storage-not-configured' })
@@ -1107,11 +1127,16 @@ async function releaseVideoCredit(db, uid, lockPath) {
       const discoveryActive = isDiscoverySubscriptionActive(data.discoverySubscription || {})
       const hasDiscoveryCredit = discoveryActive && Number(data.discoveryCredits || 0) > 0
       const hasPaidCredit = Number(data.paidCredits || 0) > 0
-      const creditType = hasFreeCredit ? 'free' : hasDiscoveryCredit ? 'discovery' : hasPaidCredit ? 'paid' : ''
+      const welcomeVideoAvailable = generation.data().welcomeVideoEligible === true && generation.data().paidCreditUsed === true && data.welcomeVideoClaimed !== true
+      const creditType = welcomeVideoAvailable ? 'welcome' : hasFreeCredit ? 'free' : hasDiscoveryCredit ? 'discovery' : hasPaidCredit ? 'paid' : ''
       if (!creditType) throw new Error('video-credit-required')
       if (creditType === 'free') tx.update(policyRef, { freeGenerationReservations: reservations + 1 })
       if (creditType === 'discovery') tx.update(profileRef, { discoveryCredits: Math.max(0, Number(data.discoveryCredits || 0) - 1), updatedAt: SERVER_TIMESTAMP })
       if (creditType === 'paid') tx.update(profileRef, { paidCredits: Math.max(0, Number(data.paidCredits || 0) - 1), updatedAt: SERVER_TIMESTAMP })
+      if (creditType === 'welcome') {
+        tx.update(profileRef, { welcomeVideoClaimed: true, welcomeVideoClaimedAt: SERVER_TIMESTAMP, updatedAt: SERVER_TIMESTAMP })
+        tx.update(generationRef, { welcomeVideoEligible: false, welcomeVideoClaimed: true })
+      }
       tx.create(lockRef, { uid: user.uid, taskId, trackIndex, creditType, campaignId: creditType === 'free' ? campaign : null, createdAt: SERVER_TIMESTAMP })
     })
   } catch (error) {
@@ -1171,6 +1196,10 @@ async function refundFailedVideo(db, uid, path, trackIndex, providerTaskId, mess
     const creditType = String(track.videoCreditType || 'paid')
     if (creditType === 'paid') tx.update(profileRef, { paidCredits: Math.max(0, Number(profile.data().paidCredits || 0)) + 1, updatedAt: SERVER_TIMESTAMP })
     if (creditType === 'discovery' && isDiscoverySubscriptionActive(profile.data().discoverySubscription || {})) tx.update(profileRef, { discoveryCredits: Math.max(0, Number(profile.data().discoveryCredits || 0)) + 1, updatedAt: SERVER_TIMESTAMP })
+    if (creditType === 'welcome') {
+      tx.update(profileRef, { welcomeVideoClaimed: false, welcomeVideoClaimedAt: null, updatedAt: SERVER_TIMESTAMP })
+      tx.update(generationRef, { welcomeVideoEligible: true, welcomeVideoClaimed: false })
+    }
     if (creditType === 'free') {
       tx.update(profileRef, { freeCreditUsed: false, freeCreditUsedAt: null, updatedAt: SERVER_TIMESTAMP })
       if (policy.exists && policy.data().freeGenerationCampaignId === track.videoCampaignId) {
@@ -2171,6 +2200,7 @@ export default {
       if (!user) return response(401,{error:'authentication-required'})
       const db = new FirestoreRest(env)
       if (url.pathname === '/api/profile-photo') return await profilePhoto(request, env, user, url)
+      if (url.pathname === '/api/welcome-song-offer') return await welcomeSongOffer(request,db,user)
       if (url.pathname === '/api/credits/purchase') return await createCreditPayment(request,env,db,user)
       if (url.pathname === '/api/plan') return await accountPlan(request,db,user)
       if (url.pathname === '/api/discovery/purchase') return response(403,{error:'discovery-not-available'})
