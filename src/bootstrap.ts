@@ -21,7 +21,7 @@ const clean = (root: Node): void => {
     const node = walker.currentNode as Text;
     if (isOrphan(node.nodeValue)) nodes.push(node);
   }
-  nodes.forEach((node) => node.remove());
+  nodes.forEach((node) => node.parentNode?.removeChild(node));
 };
 clean(document.body);
 new MutationObserver((records) => {
