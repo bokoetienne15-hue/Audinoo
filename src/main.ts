@@ -51,7 +51,7 @@ function exactErrorDetails(error) {
   return [message, details, code, status].filter(Boolean).join(' · ')
 }
 
-function readBrowserStorage(storage, key) {
+function readBrowserStorage(storage: 'localStorage' | 'sessionStorage', key: string): string | null {
   try {
     return window[storage].getItem(key)
   } catch (error) {
@@ -60,7 +60,7 @@ function readBrowserStorage(storage, key) {
   }
 }
 
-function writeBrowserStorage(storage, key, value) {
+function writeBrowserStorage(storage: 'localStorage' | 'sessionStorage', key: string, value: string): void {
   try {
     window[storage].setItem(key, value)
   } catch (error) {
@@ -5984,7 +5984,7 @@ let usernameIsAvailable = false
 let usernameCheckTimer
 let hasAudinooProfile = false
 let profileUid = null
-let pendingCountryProfile = null
+let pendingCountryProfile: Record<string, any> | null = null
 let selectedCountry = null
 let authFlowInProgress = false
 const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['fr'], { type: 'region' }) : null
@@ -6665,7 +6665,7 @@ whatsNewOverlay.querySelector<HTMLElement>('#audinoo-whats-new-discover').addEve
 whatsNewOverlay.addEventListener('click', event => { if (event.target === whatsNewOverlay) closeWhatsNew() })
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !whatsNewOverlay.hidden) closeWhatsNew() })
 
-function openProfile(profile, { requireCountry = false } = {}) {
+function openProfile(profile: Record<string, any>, { requireCountry = false }: { requireCountry?: boolean } = {}): void {
   hasAudinooProfile = true
   profileUid = profile.uid
   if (requireCountry && (!profile.countryCode || !profile.country)) {
@@ -6895,7 +6895,7 @@ async function completeGoogleSignIn(result, mode, onStep: (step: string) => void
 
   // An existing Google identity without a Firestore profile is treated as an
   // interrupted signup: recreate only the missing profile, never a new Auth user.
-  let profile = profileSnapshot.exists()
+  let profile: Record<string, any> = profileSnapshot.exists()
     ? { ...profileSnapshot.data(), created: false }
     : await (onStep('création et réservation du profil Audinoo'), createGoogleProfile(user))
   if (mode === 'signup' && profile.created) {
@@ -7143,7 +7143,7 @@ onAuthStateChanged(auth, async (user) => {
     stopWorkspaceProfileCreditListener?.()
     stopWorkspaceProfileCreditListener = null
     activeWorkspaceProfile = null
-    freeCreditPolicy = { enabled: true, activeCampaignId: DEFAULT_FREE_CREDIT_CAMPAIGN_ID }
+    freeCreditPolicy = { enabled: true, activeCampaignId: DEFAULT_FREE_CREDIT_CAMPAIGN_ID, freeGenerationCount: 0, freeGenerationReservations: 0, freeGenerationCampaignId: DEFAULT_FREE_CREDIT_CAMPAIGN_ID }
     renderWorkspaceFreeCredit()
     void recordAnonymousVisit().then((visitId) => { if (visitId) return recordAcquisitionEvent('landing_loaded', 'Page Audinoo chargée') })
     showWelcomeOverlay()
