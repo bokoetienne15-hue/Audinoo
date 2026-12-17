@@ -51,7 +51,7 @@ export async function verifyFirebaseToken(token, env) {
   return { uid: claims.sub, ...claims }
 }
 
-function toFirestore(value) {
+function toFirestore(value: any): any {
   if (value === null) return { nullValue: null }
   if (typeof value === 'boolean') return { booleanValue: value }
   if (typeof value === 'string') return { stringValue: value }
@@ -61,7 +61,7 @@ function toFirestore(value) {
   if (value && value.__serverTimestamp) return { timestampValue: new Date().toISOString() }
   return { mapValue: { fields: Object.fromEntries(Object.entries(value || {}).map(([k, v]) => [k, toFirestore(v)])) } }
 }
-function fromFirestore(value = {}) {
+function fromFirestore(value: any = {}): any {
   if ('nullValue' in value) return null
   if ('stringValue' in value) return value.stringValue
   if ('booleanValue' in value) return value.booleanValue
@@ -72,7 +72,7 @@ function fromFirestore(value = {}) {
   if ('mapValue' in value) return fromFields(value.mapValue.fields || {})
   return null
 }
-function fromFields(fields = {}) { return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromFirestore(v)])) }
+function fromFields(fields: Record<string, any> = {}): Record<string, any> { return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromFirestore(v)])) }
 function docPath(path) { return `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` }
 function resourceName(path) { return docPath(path) }
 
@@ -96,7 +96,9 @@ export interface FirestoreRest {
 }
 
 export class FirestoreRest {
-  constructor(env) { this.env = env; this.tokens = new Map() }
+  private env: Record<string, string | undefined>
+  private tokens = new Map<string, { value: string; expiry: number }>()
+  constructor(env: Record<string, string | undefined>) { this.env = env }
   async accessToken(scope = 'https://www.googleapis.com/auth/datastore') {
     const cached = this.tokens.get(scope)
     if (cached && cached.expiry > Date.now() + 60000) return cached.value
@@ -173,7 +175,7 @@ export class FirestoreRest {
   writeSet(path, data, update = false) {
     const fields = Object.fromEntries(Object.entries(data).filter(([,v]) => !(v && v.__serverTimestamp)).map(([k,v]) => [k, toFirestore(v)]))
     const transforms = Object.entries(data).filter(([,v]) => v && v.__serverTimestamp).map(([fieldPath]) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }))
-    const write = update
+    const write: any = update
       ? { update: { name: resourceName(path), fields }, updateMask: { fieldPaths: Object.keys(fields) } }
       : { update: { name: resourceName(path), fields }, currentDocument: { exists: false } }
     if (transforms.length) write.updateTransforms = transforms
@@ -229,7 +231,7 @@ FirestoreRest.prototype.collection = function(path) {
 FirestoreRest.prototype.set = async function(path, data, merge = false) {
   const fields = Object.fromEntries(Object.entries(data).filter(([,v]) => !(v && v.__serverTimestamp)).map(([k,v]) => [k, toFirestore(v)]))
   const transforms = Object.entries(data).filter(([,v]) => v && v.__serverTimestamp).map(([fieldPath]) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }))
-  const write = { update: { name: resourceName(path), fields }, ...(merge ? { updateMask: { fieldPaths: Object.keys(fields) } } : {}) }
+  const write: any = { update: { name: resourceName(path), fields }, ...(merge ? { updateMask: { fieldPaths: Object.keys(fields) } } : {}) }
   if (transforms.length) write.updateTransforms = transforms
   await this.commit([write])
 }
