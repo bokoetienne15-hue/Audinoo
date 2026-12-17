@@ -386,16 +386,16 @@ app.innerHTML = `
   </div>
 `
 
-const form = document.querySelector<HTMLElement>('#create')
-const input = document.querySelector<HTMLElement>('#music-prompt')
-const promptAdvancedButton = document.querySelector<HTMLElement>('.prompt-advanced')
+const form = document.querySelector<HTMLFormElement>('#create')
+const input = document.querySelector<HTMLTextAreaElement>('#music-prompt')
+const promptAdvancedButton = document.querySelector<HTMLButtonElement>('.prompt-advanced')
 const toast = document.querySelector<HTMLElement>('.toast')
-const menuButton = document.querySelector<HTMLElement>('.menu-button')
+const menuButton = document.querySelector<HTMLButtonElement>('.menu-button')
 const mobileMenu = document.querySelector<HTMLElement>('#mobile-menu')
 const authOverlay = document.querySelector<HTMLElement>('#auth-overlay')
 const welcomeOverlay = document.querySelector<HTMLElement>('#welcome-overlay')
-const welcomeClose = document.querySelector<HTMLElement>('#welcome-close')
-const welcomeCta = document.querySelector<HTMLElement>('#welcome-cta')
+const welcomeClose = document.querySelector<HTMLButtonElement>('#welcome-close')
+const welcomeCta = document.querySelector<HTMLButtonElement>('#welcome-cta')
 const WELCOME_DISMISSED_KEY = 'audinoo-welcome-v1-dismissed'
 
 function dismissWelcomeOverlay() {
@@ -424,15 +424,15 @@ const workspace = document.querySelector<HTMLElement>('#workspace')
 const workspaceUsername = document.querySelector<HTMLElement>('#workspace-username')
 const workspaceGreeting = document.querySelector<HTMLElement>('#workspace-greeting')
 const workspaceAvatar = document.querySelector<HTMLElement>('#workspace-avatar')
-const workspaceLogout = document.querySelector<HTMLElement>('#workspace-logout')
+const workspaceLogout = document.querySelector<HTMLButtonElement>('#workspace-logout')
 const logoutDialog = document.createElement('dialog')
 logoutDialog.className = 'workspace-logout-dialog'
 logoutDialog.setAttribute('aria-labelledby', 'logout-dialog-title')
 logoutDialog.innerHTML = '<div class="logout-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path></svg></div><h2 id="logout-dialog-title">Tu veux te déconnecter ?</h2><p>Tu pourras te reconnecter à tout moment pour retrouver ton espace Audinoo.</p><p class="logout-dialog-error" id="logout-dialog-error" role="alert" hidden></p><div class="logout-dialog-actions"><button class="logout-cancel-button" type="button">Non, rester</button><button class="logout-confirm-button" type="button">Oui, me déconnecter</button></div>'
 workspace.append(logoutDialog)
 const logoutDialogError = logoutDialog.querySelector<HTMLElement>('#logout-dialog-error')
-logoutDialog.querySelector<HTMLElement>('.logout-cancel-button').addEventListener('click', () => logoutDialog.close('cancel'))
-logoutDialog.querySelector<HTMLElement>('.logout-confirm-button').addEventListener('click', async (event) => {
+logoutDialog.querySelector<HTMLButtonElement>('.logout-cancel-button').addEventListener('click', () => logoutDialog.close('cancel'))
+logoutDialog.querySelector<HTMLButtonElement>('.logout-confirm-button').addEventListener('click', async (event) => {
   const confirmButton = event.currentTarget
   confirmButton.disabled = true
   logoutDialogError.hidden = true
@@ -452,7 +452,7 @@ logoutDialog.querySelector<HTMLElement>('.logout-confirm-button').addEventListen
   }
 })
 const workspaceLayout = document.querySelector<HTMLElement>('#workspace-layout')
-const sidebarToggle = document.querySelector<HTMLElement>('#sidebar-toggle')
+const sidebarToggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')
 const workspaceSidebar = document.querySelector<HTMLElement>('.workspace-sidebar')
 const workspaceAccount = document.querySelector<HTMLElement>('.workspace-account')
 const workspaceHeader = workspace.querySelector<HTMLElement>('.workspace-header')
@@ -466,7 +466,7 @@ headerAvatar.setAttribute('aria-label', 'Compte utilisateur')
 headerAvatar.textContent = 'A'
 workspaceHeader.append(headerAvatar)
 workspaceHeader.insertBefore(headerAvatar, notificationControl)
-const workspaceNotificationButton = notificationControl.querySelector<HTMLElement>('#workspace-notification-button')
+const workspaceNotificationButton = notificationControl.querySelector<HTMLButtonElement>('#workspace-notification-button')
 const workspaceNotificationPanel = notificationControl.querySelector<HTMLElement>('#workspace-notification-panel')
 const workspaceNotificationList = document.createElement('div')
 workspaceNotificationList.className = 'workspace-notification-list'
@@ -630,7 +630,7 @@ workspacePricingPage.innerHTML = `<div class="workspace-pricing-heading"><p clas
 workspacePricingPage.querySelectorAll<HTMLElement>('[id]').forEach((element) => element.removeAttribute('id'))
 const workspacePricingNav = workspaceSidebar.querySelector<HTMLElement>('.workspace-nav[href="#workspace-pricing"]')
 let pricingPreviousDestination = '#studio'
-workspacePricingPage.querySelectorAll<HTMLElement>('.price-button').forEach((button) => {
+workspacePricingPage.querySelectorAll<HTMLAnchorElement>('.price-button').forEach((button) => {
   button.dataset.xofLabel = button.textContent.trim()
   const card = button.closest('.price-card')
   const isSingleCredit = Boolean(card?.classList.contains('credit-card'))
@@ -682,10 +682,10 @@ workspacePricingPage.querySelectorAll<HTMLElement>('.price-button').forEach((but
   notice.setAttribute('aria-label', `${label} — bientôt disponible`)
   button.replaceWith(notice)
 })
-workspacePricingPage.querySelectorAll<HTMLElement>('.currency-option').forEach((option) => option.addEventListener('click', () => {
+workspacePricingPage.querySelectorAll<HTMLButtonElement>('.currency-option').forEach((option) => option.addEventListener('click', () => {
   const currency = option.dataset.currency
   workspacePricingPage.querySelector<HTMLElement>('.currency-toggle').classList.toggle('is-eur', currency === 'eur')
-  workspacePricingPage.querySelectorAll<HTMLElement>('.currency-option').forEach((button) => {
+  workspacePricingPage.querySelectorAll<HTMLButtonElement>('.currency-option').forEach((button) => {
     const active = button === option
     button.classList.toggle('is-active', active)
     button.setAttribute('aria-pressed', String(active))
@@ -696,7 +696,7 @@ workspacePricingPage.querySelectorAll<HTMLElement>('.currency-option').forEach((
     price.textContent = currency === 'xof' ? new Intl.NumberFormat('fr-FR').format(amount) : new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(euroAmount)
   })
   workspacePricingPage.querySelectorAll<HTMLElement>('[data-price-currency]').forEach((label) => { label.textContent = currency === 'xof' ? 'FCFA' : '€' })
-  workspacePricingPage.querySelectorAll<HTMLElement>('.price-button').forEach((button) => {
+  workspacePricingPage.querySelectorAll<HTMLAnchorElement>('.price-button').forEach((button) => {
     if (button.closest('.credit-card')) button.textContent = currency === 'eur' ? 'Bientôt disponible' : 'Acheter 1 crédit · 300 FCFA'
   })
 }))
@@ -735,15 +735,15 @@ workspaceSupportPage.innerHTML = `
   <div class="support-bottom-actions"><a href="/documentation/" target="_blank" rel="noopener">Consulter la documentation complète ↗</a><button class="workspace-return-button" type="button" id="support-return-studio">Retour au studio →</button></div>
 `
 workspaceLayout.append(workspaceSupportPage)
-workspaceSupportPage.querySelector<HTMLElement>('#support-return-studio').addEventListener('click', () => workspaceSidebar.querySelector<HTMLElement>('.workspace-nav[href="#studio"]').click())
+workspaceSupportPage.querySelector<HTMLButtonElement>('#support-return-studio').addEventListener('click', () => workspaceSidebar.querySelector<HTMLElement>('.workspace-nav[href="#studio"]').click())
 
 function windowPricingOpen() {
   if (workspacePricingPage.hidden) workspacePricingNav.click()
 }
 
-const workspaceUpgradeButton = document.querySelector<HTMLElement>('#workspace-upgrade-button')
+const workspaceUpgradeButton = document.querySelector<HTMLButtonElement>('#workspace-upgrade-button')
 workspaceUpgradeButton.addEventListener('click', windowPricingOpen)
-workspacePricingPage.querySelector<HTMLElement>('.workspace-pricing-return').addEventListener('click', () => {
+workspacePricingPage.querySelector<HTMLButtonElement>('.workspace-pricing-return').addEventListener('click', () => {
   const destination = pricingPreviousDestination === '#workspace-pricing' ? '#studio' : pricingPreviousDestination
   workspaceSidebar.querySelector<HTMLElement>(`.workspace-nav[href="${destination}"]`)?.click()
 })
@@ -760,7 +760,7 @@ const sidebarModelSection = document.createElement('section')
 sidebarModelSection.className = 'workspace-sidebar-section workspace-model-section'
 sidebarModelSection.innerHTML = '<p class="workspace-sidebar-section-label">Modèle</p><button class="workspace-model-choice" id="workspace-model-choice" type="button" aria-label="Découvrir les modèles Audinoo"><span class="workspace-model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span><span class="workspace-model-name"><strong>Audinoo Model</strong><small>Des idées pour chaque occasion</small></span></button>'
 workspaceSidebar.insertBefore(sidebarModelSection, sidebarFooter)
-const workspaceModelChoice = workspaceSidebar.querySelector<HTMLElement>('#workspace-model-choice')
+const workspaceModelChoice = workspaceSidebar.querySelector<HTMLButtonElement>('#workspace-model-choice')
 const studioWorkspacePage = workspaceLayout.querySelector<HTMLElement>('.workspace-content')
 const homeWorkspacePage = document.createElement('section')
 homeWorkspacePage.className = 'workspace-content workspace-home-page'
@@ -786,10 +786,10 @@ const homeTrackList = homeWorkspacePage.querySelector<HTMLElement>('#home-track-
 const homeCategoryList = homeWorkspacePage.querySelector<HTMLElement>('#home-category-list')
 const homeMusicSection = homeWorkspacePage.querySelector<HTMLElement>('#home-music-section')
 const homeNoMusic = homeWorkspacePage.querySelector<HTMLElement>('#home-no-music')
-const homeSearchInput = homeWorkspacePage.querySelector<HTMLElement>('#home-track-search')
+const homeSearchInput = homeWorkspacePage.querySelector<HTMLInputElement>('#home-track-search')
 const homeMiniPlayer = homeWorkspacePage.querySelector<HTMLElement>('#home-mini-player')
 const homePlayerAudio = homeWorkspacePage.querySelector<HTMLAudioElement>('#home-player-audio')
-const homePlayerToggle = homeWorkspacePage.querySelector<HTMLElement>('#home-player-toggle')
+const homePlayerToggle = homeWorkspacePage.querySelector<HTMLButtonElement>('#home-player-toggle')
 const homePlayerTitle = homeWorkspacePage.querySelector<HTMLElement>('.home-player-title')
 const homePlayerCreator = homeWorkspacePage.querySelector<HTMLElement>('.home-player-creator')
 const homePlayerCover = homeWorkspacePage.querySelector<HTMLElement>('.home-player-cover')
@@ -991,7 +991,7 @@ homePlayerAudio.addEventListener('ended', () => {
   if (next < homePublishedTracks.length) void playHomeTrack(next)
 })
 homeSearchInput.addEventListener('input', renderHomeTracks)
-homeWorkspacePage.querySelector<HTMLElement>('#home-see-all').addEventListener('click', () => {
+homeWorkspacePage.querySelector<HTMLButtonElement>('#home-see-all').addEventListener('click', () => {
   homeActiveCategory = 'Tout'
   homeSearchInput.value = ''
   renderHomeCategories()
@@ -1193,14 +1193,14 @@ async function loadWorkspaceSettings(user) {
     } else avatar.textContent = (profile.displayName || profile.username || 'A').charAt(0).toUpperCase()
     workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-name').textContent = profile.displayName || profile.username || 'Mon profil'
     workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-email').textContent = user.email || 'Adresse non renseignée'
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-display-name').value = profile.displayName || ''
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-username').value = profile.username || ''
+    workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-display-name').value = profile.displayName || ''
+    workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-username').value = profile.username || ''
     workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-value').textContent = user.email || '—'
     workspaceSettingsPage.querySelector<HTMLElement>('#settings-country-value').textContent = profile.country || 'Non renseigné'
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme').value = settingsPreferences.theme
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-announcements').checked = settingsPreferences.announcements !== false
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-newsletter').checked = settingsPreferences.emailNewsletter === true
-    workspaceSettingsPage.querySelector<HTMLElement>('#settings-playback-rate').value = String(settingsPreferences.playbackRate || 1)
+    workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-theme').value = settingsPreferences.theme
+    workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-announcements').checked = settingsPreferences.announcements !== false
+    workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-email-newsletter').checked = settingsPreferences.emailNewsletter === true
+    workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-playback-rate').value = String(settingsPreferences.playbackRate || 1)
     syncPasswordResetAvailability(user)
     applyWorkspaceTheme(settingsPreferences.theme)
     applyWorkspacePlaybackRate(settingsPreferences.playbackRate)
@@ -1210,14 +1210,14 @@ async function loadWorkspaceSettings(user) {
     profileStatus.textContent = 'Chargement impossible : ' + exactErrorDetails(error)
   }
 }
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-form').addEventListener('submit', async (event) => {
+workspaceSettingsPage.querySelector<HTMLFormElement>('#settings-profile-form').addEventListener('submit', async (event) => {
   event.preventDefault()
   const user = auth.currentUser
   if (!user || !settingsProfileCache) return
-  const saveButton = workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-save')
+  const saveButton = workspaceSettingsPage.querySelector<HTMLButtonElement>('#settings-profile-save')
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-status')
-  const displayName = workspaceSettingsPage.querySelector<HTMLElement>('#settings-display-name').value.trim()
-  const username = workspaceSettingsPage.querySelector<HTMLElement>('#settings-username').value.trim().toLowerCase()
+  const displayName = workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-display-name').value.trim()
+  const username = workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-username').value.trim().toLowerCase()
   const previousUsername = settingsProfileCache.username
   if (displayName.length < 2 || displayName.length > 60) { status.textContent = 'Le nom affiché doit contenir entre 2 et 60 caractères.'; return }
   if (!/^@[a-z0-9]+(?:_[a-z0-9]+)+$/.test(username) || username.length < 5 || username.length > 32) { status.textContent = 'Pseudo invalide. Exemple : @createur_audinoo.'; return }
@@ -1250,21 +1250,21 @@ workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-form').addEv
     status.textContent = 'Modification refusée : ' + exactErrorDetails(error)
   } finally { saveButton.disabled = false }
 })
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme').addEventListener('change', async (event) => {
+workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-theme').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme-status')
   const previous = settingsPreferences.theme
   applyWorkspaceTheme(event.target.value)
   try { await saveWorkspacePreferences({ theme: event.target.value }, status) }
   catch { event.target.value = previous; applyWorkspaceTheme(previous) }
 })
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-announcements').addEventListener('change', async (event) => {
+workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-announcements').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-notifications-status')
   const previous = settingsPreferences.announcements !== false
   notificationControl.hidden = !event.target.checked
   try { await saveWorkspacePreferences({ announcements: event.target.checked }, status) }
   catch { event.target.checked = previous; notificationControl.hidden = !previous }
 })
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-newsletter').addEventListener('change', async (event) => {
+workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-email-newsletter').addEventListener('change', async (event) => {
   const checkbox = event.target
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-newsletter-status')
   const previous = settingsPreferences.emailNewsletter === true
@@ -1289,14 +1289,14 @@ workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-newsletter').a
     checkbox.disabled = false
   }
 })
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-playback-rate').addEventListener('change', async (event) => {
+workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-playback-rate').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-audio-status')
   const previous = settingsPreferences.playbackRate || 1
   applyWorkspacePlaybackRate(event.target.value)
   try { await saveWorkspacePreferences({ playbackRate: Number(event.target.value) }, status) }
   catch { event.target.value = String(previous); applyWorkspacePlaybackRate(previous) }
 })
-const passwordResetButton = workspaceSettingsPage.querySelector<HTMLElement>('#settings-password-reset')
+const passwordResetButton = workspaceSettingsPage.querySelector<HTMLButtonElement>('#settings-password-reset')
 function syncPasswordResetAvailability(user) {
   const hasPasswordProvider = Boolean(user?.providerData?.some((provider) => provider.providerId === 'password'))
   passwordResetButton.disabled = !hasPasswordProvider
@@ -1323,7 +1323,7 @@ passwordResetButton.addEventListener('click', async (event) => {
     status.textContent = 'Envoi impossible : ' + exactErrorDetails(error)
   } finally { button.disabled = false }
 })
-workspaceSettingsPage.querySelector<HTMLElement>('#settings-photo-input').addEventListener('change', async (event) => {
+workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-photo-input').addEventListener('change', async (event) => {
   const input = event.currentTarget
   const file = input.files?.[0]
   const user = auth.currentUser
@@ -1389,7 +1389,7 @@ workspaceModelChoice.addEventListener('click', () => {
   setWorkspaceSidebarOpen(false)
   window.history.replaceState(null, '', '#model')
 })
-modelWorkspacePage.querySelector<HTMLElement>('#workspace-return-studio').addEventListener('click', () => {
+modelWorkspacePage.querySelector<HTMLButtonElement>('#workspace-return-studio').addEventListener('click', () => {
   modelWorkspacePage.hidden = true
   libraryWorkspacePage.hidden = true
   studioWorkspacePage.hidden = false
@@ -1397,14 +1397,14 @@ modelWorkspacePage.querySelector<HTMLElement>('#workspace-return-studio').addEve
   workspaceModelChoice.classList.remove('is-active')
   window.history.replaceState(null, '', '#studio')
 })
-modelWorkspacePage.querySelectorAll<HTMLElement>('.model-use-button').forEach((button) => {
+modelWorkspacePage.querySelectorAll<HTMLButtonElement>('.model-use-button').forEach((button) => {
   button.addEventListener('click', () => {
     toast.textContent = `Ce modèle « ${button.dataset.modelName} » sera bientôt disponible. On te prépare ça !`
     toast.classList.add('show')
     window.setTimeout(() => toast.classList.remove('show'), 3600)
   })
 })
-const modelSuggestionForm = modelWorkspacePage.querySelector<HTMLElement>('#model-suggestion-form')
+const modelSuggestionForm = modelWorkspacePage.querySelector<HTMLFormElement>('#model-suggestion-form')
 const modelSuggestionStatus = modelWorkspacePage.querySelector<HTMLElement>('#model-suggestion-status')
 modelSuggestionForm.addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -1438,7 +1438,7 @@ const sidebarToolsSection = document.createElement('section')
 sidebarToolsSection.className = 'workspace-sidebar-section workspace-tools-section'
 sidebarToolsSection.innerHTML = '<p class="workspace-sidebar-section-label">Outils</p><button class="workspace-nav workspace-tool-button" id="workspace-settings-nav" type="button"><span aria-hidden="true">⚙</span> Paramètres</button><label class="workspace-theme-control" for="workspace-dark-mode"><span class="workspace-theme-label"><span aria-hidden="true">☾</span> Mode sombre</span><input id="workspace-dark-mode" type="checkbox" role="switch" checked /></label><a class="workspace-nav workspace-tool-button" href="#support"><span aria-hidden="true">ⓘ</span> Aide &amp; Support</a>'
 workspaceSidebar.insertBefore(sidebarToolsSection, sidebarFooter)
-const settingsNavButton = workspaceSidebar.querySelector<HTMLElement>('#workspace-settings-nav')
+const settingsNavButton = workspaceSidebar.querySelector<HTMLButtonElement>('#workspace-settings-nav')
 settingsNavButton.addEventListener('click', showSettingsPage)
 const adminSidebarButton = document.createElement('a')
 adminSidebarButton.className = 'workspace-nav workspace-admin-nav'
@@ -1457,7 +1457,7 @@ workspaceLayout.append(adminWorkspacePage)
 let verifiedAdminUid = null
 const adminSuggestionStatus = adminWorkspacePage.querySelector<HTMLElement>('#admin-suggestions-status')
 const adminSuggestionList = adminWorkspacePage.querySelector<HTMLElement>('#admin-suggestion-list')
-const adminNotificationForm = adminWorkspacePage.querySelector<HTMLElement>('#admin-notification-form')
+const adminNotificationForm = adminWorkspacePage.querySelector<HTMLFormElement>('#admin-notification-form')
 const adminNotificationStatus = adminWorkspacePage.querySelector<HTMLElement>('#admin-notification-status')
 const adminNotificationRecipientLabel = document.createElement('label')
 adminNotificationRecipientLabel.textContent = 'Destinataire'
@@ -1497,7 +1497,7 @@ const workspaceCreditPanel = document.createElement('section')
 workspaceCreditPanel.className = 'admin-panel admin-credit-control'
 workspaceCreditPanel.innerHTML = '<div class="admin-panel-heading"><div><p>OFFRE DE BIENVENUE</p><h2>Crédit gratuit</h2></div><span class="admin-credit-state" id="admin-credit-state">Chargement…</span></div><p class="admin-panel-status">Un nouveau compte peut recevoir un crédit gratuit. L’offre se désactive automatiquement après 50 générations gratuites et tous les crédits gratuits restants deviennent alors inutilisables. Les crédits payants ne sont jamais modifiés.</p><div class="admin-credit-actions"><button class="admin-refresh-button" id="admin-credit-toggle" type="button" disabled>Chargement du réglage…</button><small id="admin-credit-note">Le réglage s’applique à tous les comptes.</small></div></section>'
 adminWorkspacePage.insertBefore(workspaceCreditPanel, adminWorkspacePage.querySelector<HTMLElement>('.admin-stats-grid'))
-const adminCreditToggle = workspaceCreditPanel.querySelector<HTMLElement>('#admin-credit-toggle')
+const adminCreditToggle = workspaceCreditPanel.querySelector<HTMLButtonElement>('#admin-credit-toggle')
 const adminCreditState = workspaceCreditPanel.querySelector<HTMLElement>('#admin-credit-state')
 const adminCreditNote = workspaceCreditPanel.querySelector<HTMLElement>('#admin-credit-note')
 const DEFAULT_FREE_CREDIT_CAMPAIGN_ID = 'audinoo-free-credit-v1'
@@ -1586,8 +1586,8 @@ adminCreditToggle.addEventListener('click', async () => {
     adminCreditToggle.disabled = false
   }
 })
-const adminPeriodFilter = adminWorkspacePage.querySelector<HTMLElement>('#admin-period-filter')
-const adminCountryFilter = adminWorkspacePage.querySelector<HTMLElement>('#admin-country-filter')
+const adminPeriodFilter = adminWorkspacePage.querySelector<HTMLSelectElement>('#admin-period-filter')
+const adminCountryFilter = adminWorkspacePage.querySelector<HTMLSelectElement>('#admin-country-filter')
 let latestAdminUsers = []
 let latestAdminAuthUserIds = new Set()
 let latestAdminVisitors = []
@@ -1866,7 +1866,7 @@ function renderAdminDashboard() {
 }
 adminPeriodFilter.addEventListener('change', renderAdminDashboard)
 adminCountryFilter.addEventListener('change', renderAdminDashboard)
-const excelReportButton = adminWorkspacePage.querySelector<HTMLElement>('#admin-export-report')
+const excelReportButton = adminWorkspacePage.querySelector<HTMLButtonElement>('#admin-export-report')
 excelReportButton.innerHTML = '<span aria-hidden="true">▦</span> Excel (.xlsx)'
 excelReportButton.disabled = true
 const pdfReportButton = document.createElement('button')
@@ -1970,9 +1970,9 @@ adminAcquisitionSection.innerHTML += `<section class="admin-panel admin-acquisit
 adminAcquisitionSection.innerHTML += '<div class="admin-acquisition-summary"><article class="admin-stat-card"><span>VISITEURS ENREGISTRÉS</span><strong id="admin-acquisition-visits">—</strong><small>Sessions uniques enregistrées dans Firebase</small></article><article class="admin-stat-card"><span>CLICS SUR S’INSCRIRE</span><strong id="admin-acquisition-clicks">—</strong><small>Une seule fois par session</small></article><article class="admin-stat-card"><span>TAUX DE CLIC</span><strong id="admin-acquisition-rate">—</strong><small>Visiteurs ayant ouvert l’inscription</small></article><article class="admin-stat-card"><span>COMPTES CRÉÉS</span><strong id="admin-acquisition-accounts">—</strong><small>Total des profils présents dans Firebase</small></article></div><section class="admin-panel admin-acquisition-sources"><div class="admin-panel-heading"><div><p>ORIGINE DU TRAFIC</p><h2>Visiteurs et inscriptions par source</h2></div><span class="admin-data-count" id="admin-acquisition-source-count">—</span></div><p class="admin-panel-status" id="admin-acquisition-status" role="status">En attente des données Firebase…</p><div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Source</th><th>Visiteurs</th><th>Clics sur S’inscrire</th><th>Taux de clic</th></tr></thead><tbody id="admin-acquisition-rows"><tr><td colspan="4">Chargement des données…</td></tr></tbody></table></div></section><p class="admin-panel-status">Les visites historiques enregistrées avant l’activation du suivi par source apparaissent comme « Non attribué ». Les chiffres concernent des sessions de navigateur, pas des personnes identifiées.</p>'
 adminRevenueSection.innerHTML += '<div class="admin-data-toolbar"><label class="admin-generation-date-filter"><span>Affichage</span><select id="admin-revenue-period"><option value="day">Par jour · 30 jours</option><option value="month">Par mois · 12 mois</option></select></label><label class="admin-generation-date-filter"><span>Pays</span><select id="admin-revenue-country"><option value="all">Tous les pays</option></select></label><button class="admin-refresh-button" id="admin-refresh-revenue" type="button">Actualiser</button><button class="admin-refresh-button" id="admin-reset-revenue" type="button">Remettre les compteurs à zéro</button></div><p class="admin-panel-status" id="admin-revenue-status" role="status">Les montants affichés incluent uniquement les paiements confirmés par FedaPay.</p><div class="admin-stats-grid"><article class="admin-stat-card"><span>Revenu total confirmé · FCFA</span><strong id="admin-revenue-total">—</strong><small>Toutes les catégories réunies</small></article><article class="admin-stat-card"><span>Paiements confirmés</span><strong id="admin-revenue-payments">—</strong></article><article class="admin-stat-card"><span>Crédits achetés</span><strong id="admin-revenue-credits-bought">—</strong></article><article class="admin-stat-card"><span>Crédits payants consommés</span><strong id="admin-revenue-credits-used">—</strong></article><article class="admin-stat-card"><span>Générations musicales</span><strong id="admin-revenue-paid-songs">—</strong></article><article class="admin-stat-card"><span>Clips vidéo terminés</span><strong id="admin-revenue-videos">—</strong></article><article class="admin-stat-card"><span>Packs de voix vendus</span><strong id="admin-revenue-voice-packs">—</strong></article><article class="admin-stat-card"><span>Réactivations vocales</span><strong id="admin-revenue-reactivations">—</strong></article><article class="admin-stat-card"><span>Coût API estimé · FCFA</span><strong id="admin-revenue-api-cost">—</strong><small id="admin-revenue-api-cost-detail">Estimation des générations et clips</small></article><article class="admin-stat-card"><span>Marge indicative · FCFA</span><strong id="admin-revenue-margin">—</strong><small>Avant frais non suivis et coûts vocaux</small></article><article class="admin-stat-card"><span>Téléchargements MP3 payés</span><strong id="admin-revenue-downloads">—</strong></article></div><section class="admin-panel"><div class="admin-panel-heading"><div><p>DÉTAIL DES RECETTES</p><h3>Paiements par fonctionnalité</h3></div><strong id="admin-revenue-breakdown-total">—</strong></div><div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Catégorie</th><th>Nombre</th><th>Montant confirmé</th></tr></thead><tbody id="admin-revenue-category-rows"><tr><td colspan="3">Chargement…</td></tr></tbody></table></div><p class="admin-panel-status">Un clip vidéo consomme un crédit déjà acheté : son coût d’achat est comptabilisé dans « Crédits musicaux », et n’est pas ajouté une seconde fois aux recettes vidéo. Les anciennes transactions Découverte restent visibles dans l’historique.</p></section><section class="admin-panel admin-chart-panel"><div class="admin-panel-heading"><div><p>ACTIVITÉ FINANCIÈRE</p><h3>Revenus confirmés</h3></div><strong id="admin-revenue-chart-total">—</strong></div><div class="admin-chart-wrap"><svg id="admin-revenue-chart" viewBox="0 0 720 250" role="img" aria-label="Graphique des revenus confirmés"></svg></div></section><section class="admin-panel"><div class="admin-panel-heading"><div><p>CRÉATIONS MUSICALES</p><h3>Chansons créées par pays</h3></div><strong id="admin-country-songs-total">—</strong></div><div class="admin-country-list" id="admin-paid-country-list"></div><p class="admin-panel-status">Les créations anciennes sans marqueur de paiement sont comptées dans l’activité totale, mais pas comme chansons financées par un crédit acheté.</p></section>'
 adminDangerSection.innerHTML += '<section class="admin-panel"><div class="admin-panel-heading"><div><p>SUPPRESSION DÉFINITIVE</p><h3>Supprimer un compte utilisateur</h3></div><span aria-hidden="true">⚠</span></div><p class="admin-panel-status">Supprime le compte Firebase Authentication, le profil et ses données Audinoo (créations, commandes, reçus, publications et fichiers audio). Les comptes administrateurs sont protégés.</p><div class="admin-data-toolbar"><label class="admin-generation-date-filter"><span>Compte à supprimer</span><select id="admin-delete-user"><option value="">Choisir un compte…</option></select></label><label class="admin-search-field"><span>Confirmation exacte</span><input id="admin-delete-confirmation" type="text" autocomplete="off" placeholder="Saisis l’adresse e-mail affichée"></label><button class="admin-refresh-button" id="admin-delete-user-button" type="button" disabled>Supprimer définitivement</button></div><p class="admin-panel-status" id="admin-delete-status" role="status"></p></section><section class="admin-panel"><div class="admin-panel-heading"><div><p>REMISE À ZÉRO DES STATISTIQUES</p><h3>Repartir de zéro pour l’acquisition</h3></div><span aria-hidden="true">↺</span></div><p class="admin-panel-status">Efface uniquement l’historique des visites anonymes et les événements du parcours d’inscription (clics, ouvertures, formulaires, réussites et erreurs). Le compteur des comptes créés repartira de zéro à partir de cette date. Les comptes existants, profils, chansons, crédits, paiements et autres données ne seront pas supprimés.</p><div class="admin-data-toolbar"><label class="admin-search-field"><span>Confirmation à saisir</span><input id="admin-reset-acquisition-confirmation" type="text" autocomplete="off" placeholder="RESET ACQUISITION"></label><button class="admin-refresh-button" id="admin-reset-acquisition-button" type="button" disabled>Remettre les statistiques à zéro</button></div><p class="admin-panel-status" id="admin-reset-acquisition-status" role="status"></p></section>'
-const adminPersonalNotificationForm = adminOnlineSection.querySelector<HTMLElement>('#admin-personal-notification-form')
+const adminPersonalNotificationForm = adminOnlineSection.querySelector<HTMLFormElement>('#admin-personal-notification-form')
 const adminPersonalNotificationStatus = adminOnlineSection.querySelector<HTMLElement>('#admin-personal-notification-status')
-const adminPersonalNotificationUser = adminOnlineSection.querySelector<HTMLElement>('#admin-personal-notification-user')
+const adminPersonalNotificationUser = adminOnlineSection.querySelector<HTMLSelectElement>('#admin-personal-notification-user')
 function presenceMillis(value) { return value?.toMillis?.() || (value?.seconds ? value.seconds * 1000 : value instanceof Date ? value.getTime() : 0) }
 function getOnlineAdminUsers() {
   const cutoff = Date.now() - 70000
@@ -2022,10 +2022,10 @@ adminPersonalNotificationForm.addEventListener('submit', async event => {
   } catch(error) { console.error('[Audinoo admin] Personal notification failed',error); adminPersonalNotificationStatus.textContent='Envoi impossible ou partiel : '+exactErrorDetails(error) }
   finally { renderAdminOnlineUsers(); submit.disabled=!adminPersonalNotificationUser.selectedOptions.length }
 })
-const adminUserSearch = adminUsersSection.querySelector<HTMLElement>('#admin-user-search')
-const adminGenerationSearch = adminGenerationsSection.querySelector<HTMLElement>('#admin-generation-search')
-const adminGenerationDateFilter = adminGenerationsSection.querySelector<HTMLElement>('#admin-generation-date')
-const adminHomeSongForm = adminHomeSongsSection.querySelector<HTMLElement>('#admin-home-song-form')
+const adminUserSearch = adminUsersSection.querySelector<HTMLInputElement>('#admin-user-search')
+const adminGenerationSearch = adminGenerationsSection.querySelector<HTMLInputElement>('#admin-generation-search')
+const adminGenerationDateFilter = adminGenerationsSection.querySelector<HTMLInputElement>('#admin-generation-date')
+const adminHomeSongForm = adminHomeSongsSection.querySelector<HTMLFormElement>('#admin-home-song-form')
 const adminHomeSongStatus = adminHomeSongsSection.querySelector<HTMLElement>('#admin-home-song-status')
 const adminHomeSongList = adminHomeSongsSection.querySelector<HTMLElement>('#admin-home-song-list')
 let adminHomeSongRecords = []
@@ -2056,7 +2056,7 @@ async function loadAdminVerifiedSongs() {
     adminVerifiedSongStatus.textContent = songs.length + ' chanson(s) publiée(s) disponibles pour la certification.'
   } catch (error) { adminVerifiedSongStatus.textContent = 'Chargement impossible : ' + error.message }
 }
-adminHomeSongsSection.querySelector<HTMLElement>('#admin-refresh-verified-songs').addEventListener('click', loadAdminVerifiedSongs)
+adminHomeSongsSection.querySelector<HTMLButtonElement>('#admin-refresh-verified-songs').addEventListener('click', loadAdminVerifiedSongs)
 
 async function loadAdminHomeSongs() {
   if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) return
@@ -2149,7 +2149,7 @@ adminHomeSongForm.addEventListener('submit', async event => {
   } catch (error) { adminHomeSongStatus.textContent = 'Publication impossible : ' + error.message; console.error('[Audinoo admin home song]', error) }
   finally { submit.disabled = false; submit.innerHTML = 'Importer et publier sur l’accueil <span aria-hidden="true">→</span>' }
 })
-adminHomeSongsSection.querySelector<HTMLElement>('#admin-refresh-home-songs').addEventListener('click', () => void loadAdminHomeSongs())
+adminHomeSongsSection.querySelector<HTMLButtonElement>('#admin-refresh-home-songs').addEventListener('click', () => void loadAdminHomeSongs())
 function adminGenerationMatchesDay(item) {
   if (!adminGenerationDateFilter.value) return true
   const date = item.createdAt ? new Date(item.createdAt) : null
@@ -2161,10 +2161,10 @@ function adminDateLabel(value) {
   const date = value?.toDate ? value.toDate() : value instanceof Date ? value : value?.seconds ? new Date(value.seconds * 1000) : null
   return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(date) : 'Date inconnue'
 }
-const adminFeedbackSearch = adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-search')
-const adminFeedbackInviteForm = adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-invite-form')
-const adminFeedbackInviteUsers = adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-invite-users')
-const adminFeedbackInviteSearch = adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-invite-search')
+const adminFeedbackSearch = adminFeedbackSection.querySelector<HTMLInputElement>('#admin-feedback-search')
+const adminFeedbackInviteForm = adminFeedbackSection.querySelector<HTMLFormElement>('#admin-feedback-invite-form')
+const adminFeedbackInviteUsers = adminFeedbackSection.querySelector<HTMLSelectElement>('#admin-feedback-invite-users')
+const adminFeedbackInviteSearch = adminFeedbackSection.querySelector<HTMLInputElement>('#admin-feedback-invite-search')
 const adminFeedbackInviteStatus = adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-invite-status')
 function renderFeedbackInviteUsers() {
   if (!adminFeedbackInviteUsers) return
@@ -2223,7 +2223,7 @@ function renderAdminSongFeedback() {
   })
 }
 adminFeedbackSearch.addEventListener('input', renderAdminSongFeedback)
-adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-preview-button').addEventListener('click', () => {
+adminFeedbackSection.querySelector<HTMLButtonElement>('#admin-feedback-preview-button').addEventListener('click', () => {
   if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) {
     toast.textContent = 'Aperçu réservé à l’administrateur Audinoo.'
     toast.classList.add('show')
@@ -2236,15 +2236,15 @@ adminFeedbackSection.querySelector<HTMLElement>('#admin-feedback-preview-button'
   dialog.dataset.taskId = 'preview-only'
   dialog.dataset.trackIndex = '0'
   dialog.querySelector<HTMLElement>('#song-feedback-status').textContent = 'Mode aperçu : aucune donnée ne sera enregistrée.'
-  dialog.querySelector<HTMLElement>('#song-feedback-form').reset()
+  dialog.querySelector<HTMLFormElement>('#song-feedback-form').reset()
   dialog.querySelector<HTMLElement>('.song-feedback-rating').classList.remove('has-selection')
-  dialog.querySelector<HTMLElement>('.song-feedback-submit').textContent = 'Envoyer mon avis (désactivé en aperçu)'
-  dialog.querySelector<HTMLElement>('.song-feedback-submit').disabled = true
-  dialog.querySelector<HTMLElement>('.song-feedback-later').textContent = 'Fermer l’aperçu'
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-submit').textContent = 'Envoyer mon avis (désactivé en aperçu)'
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-submit').disabled = true
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-later').textContent = 'Fermer l’aperçu'
   try { dialog.showModal() } catch (error) { console.warn('[Audinoo feedback preview] Could not open dialog', error) }
 })
-const adminRetentionSearch = adminRetentionSection.querySelector<HTMLElement>('#admin-retention-search')
-const adminRetentionPeriod = adminRetentionSection.querySelector<HTMLElement>('#admin-retention-period')
+const adminRetentionSearch = adminRetentionSection.querySelector<HTMLInputElement>('#admin-retention-search')
+const adminRetentionPeriod = adminRetentionSection.querySelector<HTMLSelectElement>('#admin-retention-period')
 function renderAdminRetention() {
   const now = Date.now()
   const periodDays = adminRetentionPeriod.value === 'all' ? null : Number(adminRetentionPeriod.value)
@@ -2303,8 +2303,8 @@ function renderAdminRetention() {
 adminRetentionSearch.addEventListener('input', renderAdminRetention)
 adminRetentionPeriod.addEventListener('change', renderAdminRetention)
 function renderAdminEmailContacts() {
-  const search = adminEmailsSection.querySelector<HTMLElement>('#admin-email-search')
-  const filter = adminEmailsSection.querySelector<HTMLElement>('#admin-email-filter')
+  const search = adminEmailsSection.querySelector<HTMLInputElement>('#admin-email-search')
+  const filter = adminEmailsSection.querySelector<HTMLSelectElement>('#admin-email-filter')
   const body = adminEmailsSection.querySelector<HTMLElement>('#admin-email-rows')
   if (!search || !filter || !body) return
   const validEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim())
@@ -2353,14 +2353,14 @@ function renderAdminEmailContacts() {
     const link = document.createElement('a'); link.href = url; link.download = filename; link.style.display = 'none'
     document.body.append(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1500)
   }
-  adminEmailsSection.querySelector<HTMLElement>('#admin-email-export-all').disabled = !uniqueContacts.length
-  adminEmailsSection.querySelector<HTMLElement>('#admin-email-export-consented').disabled = !subscribedCount
-  adminEmailsSection.querySelector<HTMLElement>('#admin-email-export-all').onclick = () => exportCsv(uniqueContacts, 'audinoo-contacts-' + new Date().toISOString().slice(0,10) + '.csv')
-  adminEmailsSection.querySelector<HTMLElement>('#admin-email-export-consented').onclick = () => exportCsv(uniqueContacts.filter(user => user.subscribed), 'audinoo-newsletter-abonnes-' + new Date().toISOString().slice(0,10) + '.csv')
+  adminEmailsSection.querySelector<HTMLButtonElement>('#admin-email-export-all').disabled = !uniqueContacts.length
+  adminEmailsSection.querySelector<HTMLButtonElement>('#admin-email-export-consented').disabled = !subscribedCount
+  adminEmailsSection.querySelector<HTMLButtonElement>('#admin-email-export-all').onclick = () => exportCsv(uniqueContacts, 'audinoo-contacts-' + new Date().toISOString().slice(0,10) + '.csv')
+  adminEmailsSection.querySelector<HTMLButtonElement>('#admin-email-export-consented').onclick = () => exportCsv(uniqueContacts.filter(user => user.subscribed), 'audinoo-newsletter-abonnes-' + new Date().toISOString().slice(0,10) + '.csv')
   adminEmailsSection.querySelector<HTMLElement>('#admin-email-status').textContent = uniqueContacts.length + ' adresse(s) uniques synchronisées. ' + subscribedCount + ' membre(s) ont donné leur accord explicite pour la newsletter.'
 }
-adminEmailsSection.querySelector<HTMLElement>('#admin-email-search').addEventListener('input', renderAdminEmailContacts)
-adminEmailsSection.querySelector<HTMLElement>('#admin-email-filter').addEventListener('change', renderAdminEmailContacts)
+adminEmailsSection.querySelector<HTMLInputElement>('#admin-email-search').addEventListener('input', renderAdminEmailContacts)
+adminEmailsSection.querySelector<HTMLSelectElement>('#admin-email-filter').addEventListener('change', renderAdminEmailContacts)
 function renderAdminUsersTable() {
   const term = adminUserSearch.value.trim().toLocaleLowerCase('fr')
   const users = latestAdminUsers.filter(user => [user.username,user.displayName,user.email,user.uid,user.country,user.countryCode].some(value => String(value || '').toLocaleLowerCase('fr').includes(term)))
@@ -2383,7 +2383,7 @@ function renderAdminUsersTable() {
     row.append(identity,created,country,uid); body.append(row)
   })
   if(users.length>250){const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=4;cell.textContent='Affichage limité aux 250 premiers résultats. Affine ta recherche.';row.append(cell);body.append(row)}
-  const deleteSelect = adminDangerSection.querySelector<HTMLElement>('#admin-delete-user')
+  const deleteSelect = adminDangerSection.querySelector<HTMLSelectElement>('#admin-delete-user')
   if (deleteSelect) {
     const previous = deleteSelect.value
     replaceNodeChildren(deleteSelect, new Option('Choisir un compte…', ''))
@@ -2683,7 +2683,7 @@ function renderAdminGenerationsTable() {
 adminUserSearch.addEventListener('input',renderAdminUsersTable)
 adminGenerationSearch.addEventListener('input',renderAdminGenerationsTable)
 adminGenerationDateFilter.addEventListener('change', renderAdminGenerationsTable)
-adminGenerationsSection.querySelector<HTMLElement>('#admin-refresh-generations').addEventListener('click', () => loadAdminGenerations())
+adminGenerationsSection.querySelector<HTMLButtonElement>('#admin-refresh-generations').addEventListener('click', () => loadAdminGenerations())
 
 adminCreditsSection.append(workspaceCreditPanel)
 
@@ -2691,7 +2691,7 @@ const adminGrantCreditsPanel = document.createElement('section')
 adminGrantCreditsPanel.className = 'admin-panel admin-credit-control'
 adminGrantCreditsPanel.innerHTML = '<div class="admin-panel-heading"><div><p>GESTE COMMERCIAL</p><h2>Offrir des crédits à un compte</h2></div><span class="admin-credit-state">ADMIN</span></div><p class="admin-panel-status">Recherche un compte par son adresse e-mail ou son identifiant, puis ajoute des crédits utilisables pour créer des chansons. Ces crédits sont ajoutés au solde payant et ne remplacent pas les crédits gratuits.</p><form id="admin-grant-credits-form" class="admin-notification-form"><label for="admin-grant-credits-account">Choisir un utilisateur</label><select id="admin-grant-credits-account" name="account" required><option value="bokoetienne15@gmail.com">bokoetienne15@gmail.com · compte par défaut</option></select><label for="admin-grant-credits-amount">Nombre de crédits à ajouter</label><input id="admin-grant-credits-amount" name="amount" type="number" min="1" max="1000" step="1" value="1" required /><button class="admin-publish-button" type="submit">Ajouter les crédits <span aria-hidden="true">→</span></button><p class="admin-panel-status" id="admin-grant-credits-status" role="status" aria-live="polite"></p></form>'
 adminCreditsSection.append(adminGrantCreditsPanel)
-const adminGrantCreditsForm = adminGrantCreditsPanel.querySelector<HTMLElement>('#admin-grant-credits-form')
+const adminGrantCreditsForm = adminGrantCreditsPanel.querySelector<HTMLFormElement>('#admin-grant-credits-form')
 const adminGrantCreditsInput = adminGrantCreditsForm.elements.account
 const adminGrantCreditsAmount = adminGrantCreditsForm.elements.amount
 const adminGrantCreditsStatus = adminGrantCreditsPanel.querySelector<HTMLElement>('#admin-grant-credits-status')
@@ -2763,8 +2763,8 @@ function adminRevenueInRange(value, period) {
   return date >= start
 }
 function renderAdminRevenue() {
-  const period = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-period').value
-  const country = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-country').value || 'all'
+  const period = adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-period').value
+  const country = adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-country').value || 'all'
   const afterReset = value => !adminRevenueData.resetAt || (value && new Date(value).getTime() >= new Date(adminRevenueData.resetAt).getTime())
   const orders = adminRevenueData.orders.filter(item => afterReset(item.paidAt) && (country === 'all' || item.countryCode === country) && adminRevenueInRange(item.paidAt, period))
   const generations = adminRevenueData.generations.filter(item => afterReset(item.createdAt) && (country === 'all' || item.countryCode === country) && adminRevenueInRange(item.createdAt, period))
@@ -2857,7 +2857,7 @@ async function loadAdminRevenue() {
   adminRevenueRequestRunning = true; status.textContent = 'Chargement des paiements confirmés et des créations…'
   try {
     adminRevenueData = await callAudinooApi('/api/admin/revenue')
-    const select = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-country'), previous = select.value
+    const select = adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-country'), previous = select.value
     replaceNodeChildren(select, new Option('Tous les pays', 'all'))
     const countries = new Map()
     ;[...(adminRevenueData.orders || []), ...(adminRevenueData.generations || [])].forEach(item => { if (item.countryCode) countries.set(item.countryCode, item.country || item.countryCode) })
@@ -2868,10 +2868,10 @@ async function loadAdminRevenue() {
   } catch (error) { status.textContent = 'Chargement impossible : ' + generationErrorMessage(error.message) }
   finally { adminRevenueRequestRunning = false }
 }
-adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-period').addEventListener('change', renderAdminRevenue)
-adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-country').addEventListener('change', renderAdminRevenue)
-adminRevenueSection.querySelector<HTMLElement>('#admin-refresh-revenue').addEventListener('click', () => void loadAdminRevenue())
-adminRevenueSection.querySelector<HTMLElement>('#admin-reset-revenue').addEventListener('click', async (event) => {
+adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-period').addEventListener('change', renderAdminRevenue)
+adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-country').addEventListener('change', renderAdminRevenue)
+adminRevenueSection.querySelector<HTMLButtonElement>('#admin-refresh-revenue').addEventListener('click', () => void loadAdminRevenue())
+adminRevenueSection.querySelector<HTMLButtonElement>('#admin-reset-revenue').addEventListener('click', async (event) => {
   const button = event.currentTarget
   const status = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-status')
   const confirmation = 'RESET REVENUS'
@@ -2889,9 +2889,9 @@ adminRevenueSection.querySelector<HTMLElement>('#admin-reset-revenue').addEventL
   }
 })
 
-const deleteUserSelect = adminDangerSection.querySelector<HTMLElement>('#admin-delete-user')
-const deleteUserConfirmation = adminDangerSection.querySelector<HTMLElement>('#admin-delete-confirmation')
-const deleteUserButton = adminDangerSection.querySelector<HTMLElement>('#admin-delete-user-button')
+const deleteUserSelect = adminDangerSection.querySelector<HTMLSelectElement>('#admin-delete-user')
+const deleteUserConfirmation = adminDangerSection.querySelector<HTMLInputElement>('#admin-delete-confirmation')
+const deleteUserButton = adminDangerSection.querySelector<HTMLButtonElement>('#admin-delete-user-button')
 const deleteUserStatus = adminDangerSection.querySelector<HTMLElement>('#admin-delete-status')
 function selectedDeleteUser() { return latestAdminUsers.find(user => user.uid === deleteUserSelect.value) }
 function updateDeleteUserButton() {
@@ -2915,8 +2915,8 @@ deleteUserButton.addEventListener('click', async () => {
     deleteUserStatus.textContent = messages[error.message] || 'Suppression impossible : ' + generationErrorMessage(error.message)
   } finally { updateDeleteUserButton() }
 })
-const resetAcquisitionConfirmation = adminDangerSection.querySelector<HTMLElement>('#admin-reset-acquisition-confirmation')
-const resetAcquisitionButton = adminDangerSection.querySelector<HTMLElement>('#admin-reset-acquisition-button')
+const resetAcquisitionConfirmation = adminDangerSection.querySelector<HTMLInputElement>('#admin-reset-acquisition-confirmation')
+const resetAcquisitionButton = adminDangerSection.querySelector<HTMLButtonElement>('#admin-reset-acquisition-button')
 const resetAcquisitionStatus = adminDangerSection.querySelector<HTMLElement>('#admin-reset-acquisition-status')
 resetAcquisitionConfirmation.addEventListener('input', () => { resetAcquisitionButton.disabled = resetAcquisitionConfirmation.value.trim() !== 'RESET ACQUISITION' })
 resetAcquisitionButton.addEventListener('click', async () => {
@@ -3330,7 +3330,7 @@ async function loadAdminSuggestions() {
     adminSuggestionStatus.textContent = `Chargement impossible. Détail exact : ${exactErrorDetails(error)}`
   }
 }
-adminWorkspacePage.querySelector<HTMLElement>('#admin-refresh-suggestions').addEventListener('click', loadAdminSuggestions)
+adminWorkspacePage.querySelector<HTMLButtonElement>('#admin-refresh-suggestions').addEventListener('click', loadAdminSuggestions)
 
 const adminNotificationList = document.createElement('section')
 adminNotificationList.className = 'admin-panel admin-notification-manager'
@@ -3344,7 +3344,7 @@ adminCommunicationSection.append(adminHomeEngagementPanel)
 const adminHomeEngagementStatus = adminHomeEngagementPanel.querySelector<HTMLElement>('#admin-home-engagement-status')
 const adminHomeEngagementList = adminHomeEngagementPanel.querySelector<HTMLElement>('#admin-home-engagement-list')
 const adminHomeEngagementModeLabel = adminHomeEngagementPanel.querySelector<HTMLElement>('#admin-home-engagement-mode-label')
-const adminHomeEngagementToggle = adminHomeEngagementPanel.querySelector<HTMLElement>('#admin-home-engagement-toggle')
+const adminHomeEngagementToggle = adminHomeEngagementPanel.querySelector<HTMLButtonElement>('#admin-home-engagement-toggle')
 let adminHomeEngagementData = { displayMode: 'real', tracks: [] }
 function renderAdminHomeEngagement() {
   const custom = adminHomeEngagementData.displayMode === 'custom'
@@ -3415,7 +3415,7 @@ adminHomeEngagementToggle.addEventListener('click', async () => {
     adminHomeEngagementStatus.textContent = 'Modification impossible : ' + generationErrorMessage(error.message)
   } finally { adminHomeEngagementToggle.disabled = false }
 })
-adminHomeEngagementPanel.querySelector<HTMLElement>('#admin-home-engagement-refresh').addEventListener('click', loadAdminHomeEngagement)
+adminHomeEngagementPanel.querySelector<HTMLButtonElement>('#admin-home-engagement-refresh').addEventListener('click', loadAdminHomeEngagement)
 
 const adminNotificationListStatus = adminNotificationList.querySelector<HTMLElement>('#admin-notification-list-status')
 const adminNotificationListBody = adminNotificationList.querySelector<HTMLElement>('#admin-notification-list')
@@ -3503,11 +3503,11 @@ function startAdminNotificationListener() {
     adminNotificationListStatus.textContent = 'Statistiques de lecture indisponibles : ' + exactErrorDetails(error)
   })
 }
-adminNotificationList.querySelector<HTMLElement>('#admin-refresh-notifications').addEventListener('click', () => {
+adminNotificationList.querySelector<HTMLButtonElement>('#admin-refresh-notifications').addEventListener('click', () => {
   adminNotificationListStatus.textContent = 'Actualisation…'
   startAdminNotificationListener()
 })
-adminWorkspacePage.querySelector<HTMLElement>('#admin-notification-form').addEventListener('submit', async (event) => {
+adminWorkspacePage.querySelector<HTMLFormElement>('#admin-notification-form').addEventListener('submit', async (event) => {
   event.preventDefault()
   const user = auth.currentUser
   if (!user || verifiedAdminUid !== user.uid) {
@@ -3544,7 +3544,7 @@ adminWorkspacePage.querySelector<HTMLElement>('#admin-notification-form').addEve
     submitButton.disabled = false
   }
 })
-const workspaceDarkMode = workspaceSidebar.querySelector<HTMLElement>('#workspace-dark-mode')
+const workspaceDarkMode = workspaceSidebar.querySelector<HTMLInputElement>('#workspace-dark-mode')
 const savedWorkspaceTheme = readBrowserStorage('localStorage', 'audinoo-workspace-theme')
 workspaceDarkMode.checked = savedWorkspaceTheme !== 'light'
 workspace.classList.toggle('is-light', savedWorkspaceTheme === 'light')
@@ -3554,7 +3554,7 @@ workspaceDarkMode.addEventListener('change', async () => {
   if (auth.currentUser) {
     const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme-status')
     try { await saveWorkspacePreferences({ theme }, status) } catch (_) {}
-    const themeSelect = workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme')
+    const themeSelect = workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-theme')
     if (themeSelect) themeSelect.value = theme
   } else {
     writeBrowserStorage('localStorage', 'audinoo-workspace-theme', theme)
@@ -3562,26 +3562,26 @@ workspaceDarkMode.addEventListener('change', async () => {
 })
 
 const discoveryVoiceEntry = document.querySelector<HTMLElement>('#discovery-voice-entry')
-const discoveryVoiceToggle = document.querySelector<HTMLElement>('#discovery-voice-toggle')
+const discoveryVoiceToggle = document.querySelector<HTMLButtonElement>('#discovery-voice-toggle')
 const discoveryVoicePanel = document.querySelector<HTMLElement>('#discovery-voice-panel')
 const discoveryVoiceWelcome = document.querySelector<HTMLElement>('#discovery-voice-welcome')
-const discoveryVoiceWelcomeButton = document.querySelector<HTMLElement>('#discovery-voice-welcome-button')
-const discoveryVoiceHowButton = document.querySelector<HTMLElement>('#discovery-voice-how-button')
+const discoveryVoiceWelcomeButton = document.querySelector<HTMLButtonElement>('#discovery-voice-welcome-button')
+const discoveryVoiceHowButton = document.querySelector<HTMLButtonElement>('#discovery-voice-how-button')
 const discoveryVoiceHowPage = document.querySelector<HTMLElement>('#discovery-voice-how-page')
-const discoveryVoiceHowBack = document.querySelector<HTMLElement>('#discovery-voice-how-back')
-const discoveryVoiceHowPurchase = document.querySelector<HTMLElement>('#discovery-voice-how-purchase')
+const discoveryVoiceHowBack = document.querySelector<HTMLButtonElement>('#discovery-voice-how-back')
+const discoveryVoiceHowPurchase = document.querySelector<HTMLButtonElement>('#discovery-voice-how-purchase')
 const discoveryVoiceHeading = discoveryVoicePanel?.querySelector<HTMLElement>('.discovery-voice-heading')
 const discoveryVoiceAccess = discoveryVoicePanel?.querySelector<HTMLElement>('.discovery-voice-access')
 let discoveryVoiceIntroSeen = false
 const discoveryVoiceStatus = document.querySelector<HTMLElement>('#discovery-voice-status')
 const discoveryVoiceVerification = document.querySelector<HTMLElement>('#discovery-voice-verification')
-const discoveryVoiceBack = document.querySelector<HTMLElement>('#discovery-voice-back')
+const discoveryVoiceBack = document.querySelector<HTMLButtonElement>('#discovery-voice-back')
 const discoveryVoiceLibrary = document.querySelector<HTMLElement>('#discovery-voice-library')
 const discoveryVoiceList = document.querySelector<HTMLElement>('#discovery-voice-list')
 const discoveryVoiceCount = document.querySelector<HTMLElement>('#discovery-voice-count')
-const discoveryVoiceAdd = document.querySelector<HTMLElement>('#discovery-voice-add')
+const discoveryVoiceAdd = document.querySelector<HTMLButtonElement>('#discovery-voice-add')
 const discoveryVoiceCreation = document.querySelector<HTMLElement>('#discovery-voice-creation')
-const discoveryVoicePurchase = document.querySelector<HTMLElement>('#discovery-voice-purchase')
+const discoveryVoicePurchase = document.querySelector<HTMLButtonElement>('#discovery-voice-purchase')
 const discoveryVoiceAccessStatus = document.querySelector<HTMLElement>('#discovery-voice-access-status')
 const discoveryVoiceReactivate = document.createElement('button')
 discoveryVoiceReactivate.type = 'button'
@@ -3691,14 +3691,14 @@ async function refreshDiscoveryPlan(uid = auth.currentUser?.uid) {
     const sidebarPlanLabel = workspaceCredits.querySelector<HTMLElement>('span')
     const sidebarPlanCount = workspaceCredits.querySelector<HTMLElement>('strong')
     const sidebarPlanCaption = workspaceCredits.querySelector<HTMLElement>('small')
-    const sidebarUpgradeButton = workspaceCredits.querySelector<HTMLElement>('.workspace-upgrade-button')
+    const sidebarUpgradeButton = workspaceCredits.querySelector<HTMLButtonElement>('.workspace-upgrade-button')
     if (sidebarPlanLabel) sidebarPlanLabel.textContent = planLabel
     const accountPlanLabel = document.querySelector<HTMLElement>('#workspace-plan-label')
     if (accountPlanLabel) accountPlanLabel.textContent = planLabel
     if (sidebarPlanCount) sidebarPlanCount.textContent = discoveryActive ? countLabel : freeSummary
     if (sidebarPlanCaption) sidebarPlanCaption.textContent = discoveryActive ? caption : freeCaption
     if (sidebarUpgradeButton) sidebarUpgradeButton.textContent = discoveryActive ? 'Voir les avantages →' : 'Mettre à niveau →'
-    const accountUpgradeButton = document.querySelector<HTMLElement>('#workspace-upgrade-button')
+    const accountUpgradeButton = document.querySelector<HTMLButtonElement>('#workspace-upgrade-button')
     if (accountUpgradeButton) accountUpgradeButton.textContent = discoveryActive ? 'Avantages' : 'Forfaits'
     if (workspaceMobileCreditCount) workspaceMobileCreditCount.textContent = countLabel
     if (workspaceMobileCreditCaption) workspaceMobileCreditCaption.textContent = discoveryActive
@@ -4117,7 +4117,7 @@ discoveryVoiceSource.addEventListener('change', async () => {
     return
   }
   discoveryVoiceSourceDurationValid = true
-  document.querySelector<HTMLElement>('#discovery-voice-end').value = String(Math.max(5, Math.min(30, Math.floor(duration || 15))))
+  document.querySelector<HTMLInputElement>('#discovery-voice-end').value = String(Math.max(5, Math.min(30, Math.floor(duration || 15))))
   discoveryVoiceStatus.textContent = 'Audio prêt. Tu peux écouter ton fichier puis passer à l’étape suivante.'
   updateDiscoveryVoiceNext()
 })
@@ -4134,12 +4134,12 @@ attachVoiceRecorder({
   readyButton: discoveryVoiceValidate,
   statusMessage: discoveryVoiceStatus
 })
-document.querySelector<HTMLElement>('#discovery-voice-source-form')?.addEventListener('submit', async event => {
+document.querySelector<HTMLFormElement>('#discovery-voice-source-form')?.addEventListener('submit', async event => {
   event.preventDefault()
   const file = discoveryVoiceSource.files?.[0]
   discoveryVoiceName = 'Ma voix'
   const start = 0
-  const end = Number(document.querySelector<HTMLElement>('#discovery-voice-end').value || 15)
+  const end = Number(document.querySelector<HTMLInputElement>('#discovery-voice-end').value || 15)
   if (!file || !file.type.startsWith('audio/') || end < 5 || !discoveryVoiceConsent.checked) {
     discoveryVoiceStatus.textContent = 'Choisis un audio d’au moins 5 secondes et confirme que tu as le droit d’utiliser cette voix.'
     return
@@ -4209,11 +4209,11 @@ discoveryVoiceVerificationFile.addEventListener('change', async () => {
   const duration = await voiceFileDuration(file)
   if (duration && duration < 5) {
     discoveryVoiceStatus.textContent = 'La phrase de vérification doit durer au moins 5 secondes.'
-    document.querySelector<HTMLElement>('#discovery-voice-to-step3').disabled = true
+    document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3').disabled = true
     return
   }
   discoveryVoiceVerificationDurationValid = true
-  document.querySelector<HTMLElement>('#discovery-voice-to-step3').disabled = false
+  document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3').disabled = false
   discoveryVoiceStatus.textContent = 'Enregistrement de vérification prêt.'
 })
 attachVoiceRecorder({
@@ -4225,10 +4225,10 @@ attachVoiceRecorder({
   timer: document.querySelector<HTMLElement>('#discovery-voice-verification-record-timer'),
   waveform: document.querySelector<HTMLElement>('#discovery-voice-verification-waveform'),
   filename: 'verification-voix',
-  readyButton: document.querySelector<HTMLElement>('#discovery-voice-to-step3'),
+  readyButton: document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3'),
   statusMessage: discoveryVoiceStatus
 })
-document.querySelector<HTMLElement>('#discovery-voice-to-step3')?.addEventListener('click', () => {
+document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3')?.addEventListener('click', () => {
   if (!discoveryVoiceVerificationDurationValid) return
   discoveryVoiceVerification.hidden = true
   document.querySelector<HTMLElement>('#discovery-voice-final-step').hidden = false
@@ -4294,7 +4294,7 @@ discoveryVoiceCreate?.addEventListener('click', async () => {
     discoveryVoiceStatus.textContent = 'La création de ta voix a échoué. ' + (technicalDetail ? 'Motif exact : ' + technicalDetail : 'Aucun détail technique n’a été renvoyé.')
     discoveryVoiceStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   } finally {
-    document.querySelector<HTMLElement>('#discovery-voice-to-step3').disabled = !discoveryVoiceVerificationDurationValid
+    document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3').disabled = !discoveryVoiceVerificationDurationValid
   }
 })
 
@@ -4363,8 +4363,8 @@ libraryVideoList.setAttribute('role', 'tabpanel')
 libraryVideoList.setAttribute('aria-labelledby', 'library-video-tab')
 libraryVideoList.hidden = true
 libraryGenerationList.after(libraryVideoEmpty, libraryVideoList)
-const libraryMusicTab = libraryWorkspacePage.querySelector<HTMLElement>('#library-music-tab')
-const libraryVideoTab = libraryWorkspacePage.querySelector<HTMLElement>('#library-video-tab')
+const libraryMusicTab = libraryWorkspacePage.querySelector<HTMLButtonElement>('#library-music-tab')
+const libraryVideoTab = libraryWorkspacePage.querySelector<HTMLButtonElement>('#library-video-tab')
 function setLibraryView(view) {
   const showVideo = view === 'video'
   libraryMusicTab.classList.toggle('is-active', !showVideo)
@@ -4419,9 +4419,9 @@ document.addEventListener('play', (event) => {
   })
 }, true)
 const libraryMiniCover = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-cover')
-const libraryMiniPlay = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-play')
-const libraryMiniPrevious = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-previous')
-const libraryMiniNext = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-next')
+const libraryMiniPlay = libraryMiniPlayer.querySelector<HTMLButtonElement>('.library-mini-play')
+const libraryMiniPrevious = libraryMiniPlayer.querySelector<HTMLButtonElement>('.library-mini-previous')
+const libraryMiniNext = libraryMiniPlayer.querySelector<HTMLButtonElement>('.library-mini-next')
 const libraryMiniTitle = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-title')
 const libraryMiniSeek = libraryMiniPlayer.querySelector<HTMLInputElement>('.library-mini-seek')
 const libraryMiniCurrent = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-current')
@@ -4533,8 +4533,8 @@ function showTrackUnlockDialog() {
       answer = unlocked
       if (dialog.open) dialog.close()
     }
-    dialog.querySelector<HTMLElement>('.track-unlock-close').addEventListener('click', () => finish(false))
-    dialog.querySelector<HTMLElement>('.track-unlock-confirm').addEventListener('click', () => finish(true))
+    dialog.querySelector<HTMLButtonElement>('.track-unlock-close').addEventListener('click', () => finish(false))
+    dialog.querySelector<HTMLButtonElement>('.track-unlock-confirm').addEventListener('click', () => finish(true))
     dialog.addEventListener('click', event => { if (event.target === dialog) finish(false) })
     dialog.addEventListener('close', () => { dialog.remove(); resolve(answer) }, { once: true })
     dialog.showModal()
@@ -4581,11 +4581,11 @@ function getSongFeedbackDialog() {
     </form>`
   document.body.append(dialog)
   const close = () => { if(dialog.open) dialog.close(); dialog.dataset.preview = '0' }
-  dialog.querySelector<HTMLElement>('.song-feedback-close').addEventListener('click',close)
-  dialog.querySelector<HTMLElement>('.song-feedback-later').addEventListener('click',close)
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-close').addEventListener('click',close)
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-later').addEventListener('click',close)
   dialog.addEventListener('click',event=>{if(event.target===dialog)close()})
   dialog.querySelectorAll<HTMLElement>('.song-feedback-rating input').forEach(input=>input.addEventListener('change',()=>dialog.querySelector<HTMLElement>('.song-feedback-rating').classList.toggle('has-selection',Array.from(dialog.querySelectorAll<HTMLElement>('.song-feedback-rating input:checked')).length>0)))
-  dialog.querySelector<HTMLElement>('#song-feedback-form').addEventListener('submit',async event=>{
+  dialog.querySelector<HTMLFormElement>('#song-feedback-form').addEventListener('submit',async event=>{
     event.preventDefault()
     if (dialog.dataset.preview === '1') {
       dialog.querySelector<HTMLElement>('#song-feedback-status').textContent = 'Mode aperçu : aucune suggestion ne sera envoyée ni enregistrée.'
@@ -4599,9 +4599,9 @@ function getSongFeedbackDialog() {
     const topic=String(formData.get('topic')||'Expérience générale').slice(0,80)
     const comment=String(formData.get('comment')||'').trim().slice(0,1200)
     const status=dialog.querySelector<HTMLElement>('#song-feedback-status')
-    const submit=dialog.querySelector<HTMLElement>('.song-feedback-submit')
+    const submit=dialog.querySelector<HTMLButtonElement>('.song-feedback-submit')
     if(!user){status.textContent='Connecte-toi pour partager ton idée.';return}
-    if(!comment){status.textContent='Écris quelques mots pour nous expliquer ton idée.';dialog.querySelector<HTMLElement>('#song-feedback-comment').focus();return}
+    if(!comment){status.textContent='Écris quelques mots pour nous expliquer ton idée.';dialog.querySelector<HTMLTextAreaElement>('#song-feedback-comment').focus();return}
     submit.disabled=true;status.textContent='Envoi de ta suggestion…'
     try {
       const invitationId=String(dialog.dataset.invitationId||'')
@@ -4646,11 +4646,11 @@ async function showManualSongFeedback(invitationId = '') {
   dialog.dataset.taskId=invitationKey?'admin-feedback-invitation':'manual-feedback'
   dialog.dataset.trackIndex='0'
   dialog.querySelector<HTMLElement>('#song-feedback-status').textContent=''
-  dialog.querySelector<HTMLElement>('#song-feedback-form').reset()
+  dialog.querySelector<HTMLFormElement>('#song-feedback-form').reset()
   dialog.querySelector<HTMLElement>('.song-feedback-rating').classList.remove('has-selection')
-  dialog.querySelector<HTMLElement>('.song-feedback-submit').textContent='Partager mon idée'
-  dialog.querySelector<HTMLElement>('.song-feedback-submit').disabled=false
-  dialog.querySelector<HTMLElement>('.song-feedback-later').textContent='Plus tard'
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-submit').textContent='Partager mon idée'
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-submit').disabled=false
+  dialog.querySelector<HTMLButtonElement>('.song-feedback-later').textContent='Plus tard'
   try{if(!dialog.open)dialog.showModal()}catch(error){console.warn('[Audinoo feedback] Could not open manual form',error)}
 }
 async function showPendingFeedbackInvitation(userId){
@@ -4687,11 +4687,11 @@ function getListenInviteDialog() {
       <p class="listen-story-note">Ta musique commence par ton histoire.</p>
     </div>`
   document.body.append(dialog)
-  dialog.querySelector<HTMLElement>('.listen-story-close').addEventListener('click', () => dialog.close())
-  dialog.querySelector<HTMLElement>('.listen-story-create').addEventListener('click', () => {
+  dialog.querySelector<HTMLButtonElement>('.listen-story-close').addEventListener('click', () => dialog.close())
+  dialog.querySelector<HTMLButtonElement>('.listen-story-create').addEventListener('click', () => {
     dialog.close()
     document.querySelector<HTMLElement>('.workspace-nav[href="#studio"]')?.click()
-    window.setTimeout(() => document.querySelector<HTMLElement>('#studio-prompt')?.focus(), 180)
+    window.setTimeout(() => document.querySelector<HTMLTextAreaElement>('#studio-prompt')?.focus(), 180)
   })
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
   listenInviteDialog = dialog
@@ -4965,7 +4965,7 @@ const fullVisualizer = libraryFullPlayer.querySelector<HTMLElement>('.library-au
 const fullSeek = libraryFullPlayer.querySelector<HTMLInputElement>('.library-full-seek')
 const fullCurrent = libraryFullPlayer.querySelector<HTMLElement>('.library-full-current')
 const fullDuration = libraryFullPlayer.querySelector<HTMLElement>('.library-full-duration')
-const fullPlay = libraryFullPlayer.querySelector<HTMLElement>('.library-full-play')
+const fullPlay = libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-play')
 Array.from({ length: 64 }, (_, index) => {
   const bar = document.createElement('i')
   const pattern = index % 8
@@ -5003,13 +5003,13 @@ libraryMiniPlayer.addEventListener('click', (event) => {
   if (event.target.closest('button,input')) return
   openLibraryFullPlayer()
 })
-libraryFullPlayer.querySelector<HTMLElement>('.library-full-close').addEventListener('click', () => { libraryFullPlayer.hidden = true })
-libraryFullPlayer.querySelector<HTMLElement>('.library-full-play').addEventListener('click', async () => {
+libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-close').addEventListener('click', () => { libraryFullPlayer.hidden = true })
+libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-play').addEventListener('click', async () => {
   if (!activeLibraryAudio) return
   try { if (activeLibraryAudio.paused) await activeLibraryAudio.play(); else activeLibraryAudio.pause() } catch (error) { console.warn('[Audinoo full player]', error) }
 })
-libraryFullPlayer.querySelector<HTMLElement>('.library-full-previous').addEventListener('click', () => playLibraryTrackAtOffset(-1, 'previous'))
-libraryFullPlayer.querySelector<HTMLElement>('.library-full-next').addEventListener('click', () => playLibraryTrackAtOffset(1, 'next'))
+libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-previous').addEventListener('click', () => playLibraryTrackAtOffset(-1, 'previous'))
+libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-next').addEventListener('click', () => playLibraryTrackAtOffset(1, 'next'))
 fullSeek.addEventListener('input', () => {
   if (activeLibraryAudio && Number.isFinite(activeLibraryAudio.duration)) activeLibraryAudio.currentTime = Number(fullSeek.value) / 10
 })
@@ -5415,7 +5415,7 @@ if (paymentReturnType === 'credits') {
   const message = verificationScreen.querySelector<HTMLElement>('.payment-verification-message')
   const spinner = verificationScreen.querySelector<HTMLElement>('.payment-verification-spinner')
   const reference = verificationScreen.querySelector<HTMLElement>('.payment-verification-reference')
-  const returnButton = verificationScreen.querySelector<HTMLElement>('.payment-verification-return')
+  const returnButton = verificationScreen.querySelector<HTMLButtonElement>('.payment-verification-return')
   let paymentFailed = false
   let redirectTimer = null
   const returnToPricing = () => {
@@ -5516,7 +5516,7 @@ if (paymentReturnType === 'credits') {
   document.body.append(verificationScreen)
   const message = verificationScreen.querySelector<HTMLElement>('.payment-verification-message')
   const spinner = verificationScreen.querySelector<HTMLElement>('.payment-verification-spinner')
-  const returnButton = verificationScreen.querySelector<HTMLElement>('.payment-verification-return')
+  const returnButton = verificationScreen.querySelector<HTMLButtonElement>('.payment-verification-return')
   const transactionId = paymentReturnParams.get('transaction_id') || paymentReturnParams.get('id') || sessionStorage.getItem('audinooPendingDiscoveryTransaction')
   if (transactionId) verificationScreen.querySelector<HTMLElement>('.payment-verification-reference').textContent = 'Référence : ' + transactionId
   returnButton.addEventListener('click', () => { window.location.href = '/#studio' })
@@ -5566,7 +5566,7 @@ if (paymentReturnType === 'credits') {
   document.body.append(verificationScreen)
   const message = verificationScreen.querySelector<HTMLElement>('.payment-verification-message')
   const spinner = verificationScreen.querySelector<HTMLElement>('.payment-verification-spinner')
-  const returnButton = verificationScreen.querySelector<HTMLElement>('.payment-verification-return')
+  const returnButton = verificationScreen.querySelector<HTMLButtonElement>('.payment-verification-return')
   const transactionId = returnedPaymentId
   if (isVoiceReactivationPayment) {
     verificationScreen.querySelector<HTMLElement>('h1').textContent = 'Réactivation de tes voix'
@@ -5959,19 +5959,19 @@ const authFeedback = document.querySelector<HTMLElement>('#auth-feedback')
 const authBrowserGuidance = document.querySelector<HTMLElement>('#auth-browser-guidance')
 const authSubmit = document.querySelector<HTMLButtonElement>('#auth-submit')
 const authSwitch = document.querySelector<HTMLElement>('#auth-switch')
-const authForm = document.querySelector<HTMLElement>('#auth-form')
-const authUsername = document.querySelector<HTMLElement>('#auth-username')
-const signupOnlyFields = document.querySelectorAll<HTMLElement>('.signup-only')
+const authForm = document.querySelector<HTMLFormElement>('#auth-form')
+const authUsername = document.querySelector<HTMLInputElement>('#auth-username')
+const signupOnlyFields = document.querySelectorAll<HTMLInputElement>('.signup-only')
 const usernameFeedback = document.querySelector<HTMLElement>('#username-feedback')
 const usernameSuggestions = document.querySelector<HTMLElement>('#username-suggestions')
 const googleButton = document.querySelector<HTMLButtonElement>('.google-button')
 const heroHeadline = document.querySelector<HTMLElement>('#typed-headline')
 const currencyToggle = document.querySelector<HTMLElement>('#currency-toggle')
-const currencyOptions = document.querySelectorAll<HTMLElement>('.currency-option')
+const currencyOptions = document.querySelectorAll<HTMLButtonElement>('.currency-option')
 const priceElements = document.querySelectorAll<HTMLElement>('[data-price]')
 const priceCurrencies = document.querySelectorAll<HTMLElement>('[data-price-currency]')
 const countryOverlay = document.querySelector<HTMLElement>('#country-overlay')
-const countrySearch = document.querySelector<HTMLElement>('#country-search')
+const countrySearch = document.querySelector<HTMLInputElement>('#country-search')
 const countryOptions = document.querySelector<HTMLElement>('#country-options')
 const countrySelection = document.querySelector<HTMLElement>('#country-selection')
 const countryError = document.querySelector<HTMLElement>('#country-error')
@@ -6153,7 +6153,7 @@ function animatePromptExample() {
 
 animatePromptExample()
 
-const windSlides = document.querySelectorAll<HTMLElement>('.wind-slide')
+const windSlides = document.querySelectorAll<HTMLImageElement>('.wind-slide')
 let windSlideIndex = 0
 
 window.setInterval(() => {
@@ -6224,7 +6224,7 @@ const openAuth = (mode) => {
   // On mobile, focusing an input as soon as the modal opens can make the
   // browser scroll the underlying page to that field. Let the user tap it.
   if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 640px)').matches) {
-    document.querySelector<HTMLElement>('#auth-email').focus({ preventScroll: true })
+    document.querySelector<HTMLInputElement>('#auth-email').focus({ preventScroll: true })
   }
 }
 
@@ -6609,18 +6609,18 @@ welcomeSongOfferOverlay.innerHTML = '<div class="audinoo-welcome-song-card"><but
 workspace.append(welcomeSongOfferOverlay)
 let welcomeSongOfferShownForUid = ''
 function closeWelcomeSongOffer() { welcomeSongOfferOverlay.hidden = true }
-welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-close').addEventListener('click', closeWelcomeSongOffer)
-welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-later').addEventListener('click', closeWelcomeSongOffer)
+welcomeSongOfferOverlay.querySelector<HTMLButtonElement>('#audinoo-welcome-song-close').addEventListener('click', closeWelcomeSongOffer)
+welcomeSongOfferOverlay.querySelector<HTMLButtonElement>('#audinoo-welcome-song-later').addEventListener('click', closeWelcomeSongOffer)
 welcomeSongOfferOverlay.addEventListener('click', event => { if (event.target === welcomeSongOfferOverlay) closeWelcomeSongOffer() })
 let welcomeSongOfferMode = 'create'
-welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-create').addEventListener('click', () => {
+welcomeSongOfferOverlay.querySelector<HTMLButtonElement>('#audinoo-welcome-song-create').addEventListener('click', () => {
   closeWelcomeSongOffer()
   if (welcomeSongOfferMode === 'video') {
     document.querySelector<HTMLElement>('.workspace-nav[href="#library"]')?.click()
     return
   }
-  document.querySelector<HTMLElement>('#music-prompt')?.focus({ preventScroll: true })
-  document.querySelector<HTMLElement>('#music-prompt')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  document.querySelector<HTMLTextAreaElement>('#music-prompt')?.focus({ preventScroll: true })
+  document.querySelector<HTMLTextAreaElement>('#music-prompt')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 })
 async function showWelcomeSongOffer(user) {
   if (!user?.uid || welcomeSongOfferShownForUid === user.uid) return
@@ -6630,7 +6630,7 @@ async function showWelcomeSongOffer(user) {
     welcomeSongOfferShownForUid = user.uid
     const offerTitle = welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-title')
     const offerCopy = welcomeSongOfferOverlay.querySelector<HTMLElement>('.audinoo-welcome-song-card p')
-    const offerCta = welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-create')
+    const offerCta = welcomeSongOfferOverlay.querySelector<HTMLButtonElement>('#audinoo-welcome-song-create')
     welcomeSongOfferMode = result.hasPendingWelcomeSong === true ? 'video' : 'create'
     if (welcomeSongOfferMode === 'video') {
       offerTitle.textContent = 'Ta vidéo musicale est offerte !'
@@ -6645,7 +6645,7 @@ async function showWelcomeSongOffer(user) {
       if (auth.currentUser?.uid !== user.uid || welcomeSongOfferShownForUid !== user.uid) return
       if (!whatsNewOverlay.hidden) { window.setTimeout(show, 1200); return }
       welcomeSongOfferOverlay.hidden = false
-      welcomeSongOfferOverlay.querySelector<HTMLElement>('#audinoo-welcome-song-close')?.focus()
+      welcomeSongOfferOverlay.querySelector<HTMLButtonElement>('#audinoo-welcome-song-close')?.focus()
     }
     window.setTimeout(show, 700)
   } catch (error) {
@@ -6653,11 +6653,11 @@ async function showWelcomeSongOffer(user) {
   }
 }
 function closeWhatsNew() { whatsNewOverlay.hidden = true }
-whatsNewOverlay.querySelector<HTMLElement>('#audinoo-whats-new-close').addEventListener('click', closeWhatsNew)
-whatsNewOverlay.querySelector<HTMLElement>('#audinoo-whats-new-discover').addEventListener('click', () => {
+whatsNewOverlay.querySelector<HTMLButtonElement>('#audinoo-whats-new-close').addEventListener('click', closeWhatsNew)
+whatsNewOverlay.querySelector<HTMLButtonElement>('#audinoo-whats-new-discover').addEventListener('click', () => {
   closeWhatsNew()
-  document.querySelector<HTMLElement>('#discovery-voice-toggle')?.click()
-  window.setTimeout(() => document.querySelector<HTMLElement>('#discovery-voice-how-button')?.click(), 80)
+  document.querySelector<HTMLButtonElement>('#discovery-voice-toggle')?.click()
+  window.setTimeout(() => document.querySelector<HTMLButtonElement>('#discovery-voice-how-button')?.click(), 80)
 })
 whatsNewOverlay.addEventListener('click', event => { if (event.target === whatsNewOverlay) closeWhatsNew() })
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !whatsNewOverlay.hidden) closeWhatsNew() })
@@ -6827,7 +6827,7 @@ document.querySelectorAll<HTMLElement>('.auth-trigger, a[href="#signup"], a[href
   trigger.addEventListener('touchend', (event) => activateAuthTrigger(trigger, event), { passive: false })
 })
 
-document.querySelector<HTMLElement>('.auth-close').addEventListener('click', closeAuth)
+document.querySelector<HTMLButtonElement>('.auth-close').addEventListener('click', closeAuth)
 authOverlay.addEventListener('click', (event) => { if (event.target === authOverlay) closeAuth() })
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAuth() })
 authSwitch.addEventListener('click', (event) => { if (event.target.dataset.authSwitch) openAuth(event.target.dataset.authSwitch) })
@@ -7293,7 +7293,7 @@ document.querySelectorAll<HTMLElement>('.workspace-nav').forEach((link) => link.
   setWorkspaceSidebarOpen(false)
 }))
 
-libraryWorkspacePage.querySelector<HTMLElement>('.workspace-library-create').addEventListener('click', () => {
+libraryWorkspacePage.querySelector<HTMLAnchorElement>('.workspace-library-create').addEventListener('click', () => {
   libraryWorkspacePage.hidden = true
   modelWorkspacePage.hidden = true
   workspaceSettingsPage.hidden = true
@@ -7302,11 +7302,11 @@ libraryWorkspacePage.querySelector<HTMLElement>('.workspace-library-create').add
   workspaceModelChoice.classList.remove('is-active')
 })
 
-document.querySelector<HTMLElement>('#community-listen-button')?.addEventListener('click', (event) => {
+document.querySelector<HTMLAnchorElement>('#community-listen-button')?.addEventListener('click', (event) => {
   event.preventDefault()
   workspaceSidebar.querySelector<HTMLElement>('.workspace-nav[href="#home"]')?.click()
 })
-document.querySelector<HTMLElement>('#community-listen-dismiss')?.addEventListener('click', () => {
+document.querySelector<HTMLButtonElement>('#community-listen-dismiss')?.addEventListener('click', () => {
   const notice = document.querySelector<HTMLElement>('#community-listen-notice')
   if (notice) notice.hidden = true
   if (profileUid) {
@@ -7395,7 +7395,7 @@ function handleLandingPromptSubmit(event) {
   window.setTimeout(() => toast.classList.remove('show'), 3200)
 }
 
-form.querySelector<HTMLElement>('.create-button').addEventListener('click', handleLandingPromptSubmit)
+form.querySelector<HTMLButtonElement>('.create-button').addEventListener('click', handleLandingPromptSubmit)
 form.addEventListener('submit', handleLandingPromptSubmit)
 
 promptAdvancedButton.addEventListener('click', () => {
