@@ -1468,7 +1468,7 @@ adminNotificationRecipientLabel.htmlFor = 'admin-notification-recipient'
 const adminNotificationRecipient = document.createElement('select')
 adminNotificationRecipient.id = 'admin-notification-recipient'
 adminNotificationRecipient.innerHTML = '<option value="">Tous les utilisateurs</option>'
-adminNotificationForm.querySelector<HTMLElement>('button[type="submit"]')?.before(adminNotificationRecipientLabel, adminNotificationRecipient)
+adminNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]')?.before(adminNotificationRecipientLabel, adminNotificationRecipient)
 function renderAdminNotificationRecipients() {
   const selected = adminNotificationRecipient.value
   adminNotificationRecipient.replaceChildren(new Option('Tous les utilisateurs', ''))
@@ -1918,13 +1918,14 @@ adminMenuToggle.addEventListener('click', () => {
   adminMenuToggle.setAttribute('aria-expanded', String(open))
 })
 adminNavigation.addEventListener('click', (event) => {
-  if (event.target.closest('[data-admin-section]') && window.matchMedia('(max-width: 760px)').matches) {
+  const target = event.target
+  if (target instanceof Element && target.closest('[data-admin-section]') && window.matchMedia('(max-width: 760px)').matches) {
     adminShell.classList.remove('is-mobile-nav-open')
     adminMenuToggle.setAttribute('aria-expanded', 'false')
   }
 })
 document.addEventListener('click', (event) => {
-  if (!adminShell.classList.contains('is-mobile-nav-open') || adminShell.contains(event.target)) return
+  if (!adminShell.classList.contains('is-mobile-nav-open') || (event.target instanceof Node && adminShell.contains(event.target))) return
   adminShell.classList.remove('is-mobile-nav-open')
   adminMenuToggle.setAttribute('aria-expanded', 'false')
 })
@@ -2005,7 +2006,7 @@ function renderAdminOnlineUsers() {
     const meta=document.createElement('small'); meta.textContent=[user.username,user.country || user.countryCode,user.email].filter(Boolean).join(' · ')
     identity.append(name,meta)
     const choose=document.createElement('button'); choose.type='button'; choose.className='admin-refresh-button'; choose.textContent='Choisir'
-    choose.addEventListener('click',()=>{Array.from(adminPersonalNotificationUser.options).forEach(option=>{option.selected=option.value===user.uid});adminPersonalNotificationForm.querySelector<HTMLElement>('button[type="submit"]').disabled=false;adminPersonalNotificationForm.scrollIntoView({behavior:'smooth',block:'center'})})
+    choose.addEventListener('click',()=>{Array.from(adminPersonalNotificationUser.options).forEach(option=>{option.selected=option.value===user.uid});adminPersonalNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]').disabled=false;adminPersonalNotificationForm.scrollIntoView({behavior:'smooth',block:'center'})})
     card.append(dot,identity,choose); list.append(card)
   })
 }
@@ -2018,7 +2019,7 @@ adminPersonalNotificationForm.addEventListener('submit', async event => {
   if (!admin || verifiedAdminUid !== admin.uid) { adminPersonalNotificationStatus.textContent='Accès administrateur requis.'; return }
   if (!targets.length) { adminPersonalNotificationStatus.textContent='Sélectionne au moins un profil enregistré.'; return }
   const title=(adminPersonalNotificationForm.elements.namedItem('title') as HTMLInputElement).value.trim(), message=(adminPersonalNotificationForm.elements.namedItem('message') as HTMLTextAreaElement).value.trim()
-  const submit=adminPersonalNotificationForm.querySelector<HTMLElement>('button[type="submit"]'); submit.disabled=true; adminPersonalNotificationStatus.textContent='Envoi de '+targets.length+' notification(s)…'
+  const submit=adminPersonalNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]'); submit.disabled=true; adminPersonalNotificationStatus.textContent='Envoi de '+targets.length+' notification(s)…'
   try {
     await Promise.all(targets.map(target=>addDoc(collection(db,'notifications'),{title,message,audience:'user',recipientUid:target.uid,createdBy:admin.uid,createdAt:serverTimestamp()})))
     adminPersonalNotificationForm.reset(); adminPersonalNotificationStatus.textContent='Notification envoyée à '+targets.length+' membre(s), même s’ils sont hors ligne.'
@@ -2140,7 +2141,7 @@ adminHomeSongForm.addEventListener('submit', async event => {
   if (!file) { adminHomeSongStatus.textContent = 'Choisis un fichier audio.'; return }
   if (file.size > 50 * 1024 * 1024) { adminHomeSongStatus.textContent = 'Le fichier dépasse la limite de 50 Mo.'; return }
   if (!Number.isInteger(position) || position < 1 || position > 1000) { adminHomeSongStatus.textContent = 'La position doit être comprise entre 1 et 1000.'; return }
-  const submit = adminHomeSongForm.querySelector<HTMLElement>('button[type="submit"]')
+  const submit = adminHomeSongForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   submit.disabled = true; submit.textContent = 'Importation en cours…'; adminHomeSongStatus.textContent = 'Envoi du fichier audio et publication…'
   try {
     const data = new FormData(adminHomeSongForm)
@@ -2755,7 +2756,7 @@ adminGrantCreditsForm.addEventListener('submit', async (event) => {
   }
 })
 
-let adminRevenueData = { orders: [], generations: [] }
+let adminRevenueData: { orders: any[]; generations: any[]; resetAt?: string; limited?: boolean } = { orders: [], generations: [] }
 let adminRevenueRequestRunning = false
 function adminRevenueInRange(value, period) {
   const date = value ? new Date(value) : null
@@ -2859,7 +2860,7 @@ async function loadAdminRevenue() {
   const status = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-status')
   adminRevenueRequestRunning = true; status.textContent = 'Chargement des paiements confirmés et des créations…'
   try {
-    adminRevenueData = await callAudinooApi('/api/admin/revenue')
+    adminRevenueData = await callAudinooApi('/api/admin/revenue') as typeof adminRevenueData
     const select = adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-country'), previous = select.value
     replaceNodeChildren(select, new Option('Tous les pays', 'all'))
     const countries = new Map()
@@ -3398,7 +3399,7 @@ async function loadAdminHomeEngagement() {
   if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) return
   adminHomeEngagementStatus.textContent = 'Chargement des chansons publiées…'
   try {
-    adminHomeEngagementData = await callAudinooApi('/api/admin/home-engagement')
+    adminHomeEngagementData = await callAudinooApi('/api/admin/home-engagement') as typeof adminHomeEngagementData
     adminHomeEngagementData.tracks = Array.isArray(adminHomeEngagementData.tracks) ? adminHomeEngagementData.tracks : []
     renderAdminHomeEngagement()
     adminHomeEngagementStatus.textContent = adminHomeEngagementData.tracks.length + ' chanson(s) publiées chargées. Les compteurs réels restent conservés.'
@@ -4472,12 +4473,12 @@ function updateAudinooMediaSession() {
     navigator.mediaSession.setActionHandler('seekforward', (details) => { if (activeLibraryAudio && Number.isFinite(activeLibraryAudio.duration)) activeLibraryAudio.currentTime = Math.min(activeLibraryAudio.duration, activeLibraryAudio.currentTime + (details.seekOffset || 10)) })
   } catch (error) { console.debug('[Audinoo media session]', error) }
 }
-function activateLibraryMiniPlayer(player, title) {
+function activateLibraryMiniPlayer(player: HTMLAudioElement, title: string): void {
   activeLibraryAudio = player
   libraryMiniTitle.textContent = title || 'Sans titre'
   updateAudinooMediaSession()
-  const cover = player.closest('.library-song-item')?.querySelector<HTMLElement>('.generation-track-cover')
-  const image = cover?.querySelector<HTMLElement>('img')
+  const cover = player.closest<HTMLElement>('.library-song-item')?.querySelector<HTMLElement>('.generation-track-cover')
+  const image = cover?.querySelector<HTMLImageElement>('img')
   libraryMiniCover.innerHTML = image?.src ? '<img src="' + image.src.replace(/"/g, '&quot;') + '" alt="">' : '<span>♫</span>'
   libraryMiniCover.classList.toggle('has-image', !!image?.src)
   if (cover?.dataset.palette) libraryMiniCover.dataset.palette = cover.dataset.palette
@@ -4839,7 +4840,7 @@ function renderGenerationTracks(container, tracks) {
       const now=performance.now()
       if(feedbackLastTick) feedbackListenedMs += Math.min(1500,Math.max(0,now-feedbackLastTick))
       feedbackLastTick=now
-      if(feedbackListenedMs>=30000){feedbackAlreadyChecked=true;feedbackLastTick=0;void showFirstSongFeedback(track)}
+      if(feedbackListenedMs>=30000){feedbackAlreadyChecked=true;feedbackLastTick=0;void showFirstSongFeedback()}
     })
     player.addEventListener('waiting',()=>{feedbackLastTick=0})
     player.addEventListener('pause',()=>{feedbackLastTick=0})
@@ -5766,9 +5767,9 @@ async function pollLibraryGenerationPreview(preview, taskId) {
         return
       }
       const shownPercent = Math.max(preview.percent, 60 + (messageIndex % 30))
-      const label = preview.card?.querySelector<HTMLElement>('.generation-progress-percent')
-      const bar = preview.card?.querySelector<HTMLElement>('.generation-progress-track span')
-      const message = preview.card?.querySelector<HTMLElement>('.generation-progress-message')
+      const label = preview.card?.querySelector('.generation-progress-percent') as HTMLElement | null
+      const bar = preview.card?.querySelector('.generation-progress-track span') as HTMLElement | null
+      const message = preview.card?.querySelector('.generation-progress-message') as HTMLElement | null
       if (label) label.textContent = shownPercent + '%'
       if (bar) bar.style.width = shownPercent + '%'
       if (message) message.textContent = messages[messageIndex % messages.length]
@@ -6258,7 +6259,6 @@ function showAuthError(error, mode, operationStep = '') {
     'auth/unauthorized-domain': 'Ce domaine n’est pas autorisé dans Firebase Authentication.',
     'account-not-found': 'La connexion existe, mais le profil Audinoo est introuvable. Réessaie ; si le problème continue, contacte le support.',
     'permission-denied': 'Firebase a refusé l’accès au profil. Vérifie les règles Firestore puis réessaie.',
-    'username-generation-failed': 'Impossible de générer un nom d’utilisateur unique. Réessaie.',
     'username-taken': 'Ce nom d’utilisateur vient d’être pris. Choisis une autre proposition.',
     'invalid-username': 'Le nom d’utilisateur doit commencer par @ et contenir au moins un _.',
     'weak-password-format': 'Le mot de passe doit contenir au moins 8 caractères.',
@@ -6836,7 +6836,7 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape') cl
 authSwitch.addEventListener('click', (event) => { if (event.target.dataset.authSwitch) openAuth(event.target.dataset.authSwitch) })
 countrySearch.addEventListener('input', () => renderCountryOptions(countrySearch.value))
 countryOptions.addEventListener('click', (event) => {
-  const option = event.target.closest('button[data-country-code]')
+  const option = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-country-code]') : null
   if (!option) return
   selectedCountry = countryCodes.find(({ code }) => code === option.dataset.countryCode) || null
   replaceNodeChildren(countrySelection)
@@ -6862,7 +6862,7 @@ countrySubmit.addEventListener('click', async () => {
       country: selectedCountry.name,
       updatedAt: serverTimestamp()
     })
-    const profile = { ...pendingCountryProfile, countryCode: selectedCountry.code, country: selectedCountry.name }
+    const profile: Record<string, any> = { ...pendingCountryProfile, countryCode: selectedCountry.code, country: selectedCountry.name }
     void recordAcquisitionEvent('signup_completed', 'Compte prêt, pays enregistré')
     closeCountrySelection()
     openWorkspace(profile)
@@ -7031,7 +7031,7 @@ authForm.addEventListener('submit', async (event) => {
       await createEmailProfile(credential.user, displayName)
       const profileSnapshot = await getDoc(doc(db, 'users', credential.user.uid))
       if (!profileSnapshot.exists()) throw new Error('profile-save-incomplete')
-      const savedProfile = { ...profileSnapshot.data(), uid: credential.user.uid }
+      const savedProfile: Record<string, any> = { ...profileSnapshot.data(), uid: credential.user.uid }
       if (accountCreated) void recordAcquisitionEvent('profile_saved', 'Profil Audinoo enregistré dans Firestore')
       hasAudinooProfile = true
       closeAuth()
@@ -7059,7 +7059,7 @@ authForm.addEventListener('submit', async (event) => {
       }
       hasAudinooProfile = true
       closeAuth()
-      const savedProfile = { ...profile.data(), uid: credential.user.uid }
+      const savedProfile: Record<string, any> = { ...profile.data(), uid: credential.user.uid }
       openProfile(savedProfile, { requireCountry: !savedProfile.countryCode || !savedProfile.country })
       toast.textContent = profileRecovered ? 'Ton profil Audinoo a été restauré. Bon retour !' : 'Connexion réussie.'
     }
@@ -7210,12 +7210,13 @@ sidebarToggle.addEventListener('click', () => {
 // Le menu latéral garde son propre défilement si son contenu dépasse l'écran.
 document.addEventListener('touchmove', (event) => {
   if (!workspaceLayout.classList.contains('is-mobile-open')) return
-  if (workspaceSidebar.contains(event.target)) return
+  if (event.target instanceof Node && workspaceSidebar.contains(event.target)) return
   event.preventDefault()
 }, { passive: false })
 
 document.addEventListener('click', (event) => {
   if (!workspaceLayout.classList.contains('is-mobile-open')) return
+  if (!(event.target instanceof Node)) return
   if (workspaceSidebar.contains(event.target) || sidebarToggle.contains(event.target)) return
   setWorkspaceSidebarOpen(false)
 })
@@ -7322,7 +7323,7 @@ document.querySelector<HTMLButtonElement>('#community-listen-dismiss')?.addEvent
 })
 
 workspaceSidebar.addEventListener('click', (event) => {
-  const action = event.target.closest('[data-sidebar-message]')
+  const action = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sidebar-message]') : null
   if (!action) return
   toast.textContent = action.dataset.sidebarMessage
   toast.classList.add('show')
@@ -7335,7 +7336,7 @@ studioForm.addEventListener('submit', async (event) => {
 })
 
 creationMode.addEventListener('click', (event) => {
-  const button = event.target.closest('button[data-mode]')
+  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-mode]') : null
   if (!button) return
   const isAdvanced = button.dataset.mode === 'advanced'
   creationMode.classList.toggle('is-advanced', isAdvanced)
