@@ -76,6 +76,25 @@ function fromFields(fields = {}) { return Object.fromEntries(Object.entries(fiel
 function docPath(path) { return `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` }
 function resourceName(path) { return docPath(path) }
 
+declare global {
+  interface Error {
+    status?: number;
+    service?: string;
+    firebaseStatus?: string;
+    code?: string | number;
+    firestoreStatus?: string;
+    identityStatusText?: string;
+  }
+}
+
+export interface FirestoreRest {
+  runTransaction<T>(callback: (transaction: any) => Promise<T>): Promise<T>;
+  doc(path: string): { path: string };
+  collection(path: string): any;
+  set(path: string, data: Record<string, any>, merge?: boolean): Promise<void>;
+  getDocument(path: string): Promise<any>;
+}
+
 export class FirestoreRest {
   constructor(env) { this.env = env; this.tokens = new Map() }
   async accessToken(scope = 'https://www.googleapis.com/auth/datastore') {
@@ -98,13 +117,13 @@ export class FirestoreRest {
     this.tokens.set(scope, { value: result.access_token, expiry: Date.now() + Number(result.expires_in || 3600) * 1000 })
     return result.access_token
   }
-  async request(path, init = {}) {
+  async request(path: string, init: RequestInit = {}) {
     const headers = { authorization: 'Bearer ' + await this.accessToken(), 'content-type': 'application/json', ...(init.headers || {}) }
     const retryableQuery = path.endsWith(':runQuery') && (!init.method || init.method === 'POST')
     for (let attempt = 0; ; attempt++) {
       const response = await fetch('https://firestore.googleapis.com/v1/' + path, { ...init, headers })
       const rawBody = await response.text()
-      let body = {}
+      let body: any = {}
       try { body = rawBody ? JSON.parse(rawBody) : {} } catch {}
       if (!response.ok) {
         if (retryableQuery && response.status === 429 && body.error?.status !== 'RESOURCE_EXHAUSTED' && !/quota exceeded/i.test(String(body.error?.message || '')) && attempt < 2) {
@@ -138,7 +157,7 @@ export class FirestoreRest {
   async runQuery(structuredQuery, parent = '') {
     return this.request(docPath(parent).replace(/\/$/, '') + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) })
   }
-  async identityRequest(path, init = {}) {
+  async identityRequest(path: string, init: RequestInit = {}) {
     const token = await this.accessToken('https://www.googleapis.com/auth/identitytoolkit')
     const response = await fetch('https://identitytoolkit.googleapis.com/v1/' + path, { ...init, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', ...(init.headers || {}) } })
     const body = await response.json().catch(() => ({}))
