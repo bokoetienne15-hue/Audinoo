@@ -147,7 +147,7 @@ function fedapayCheckoutUrl(body) {
   const payload = body?.['v1/token'] || body?.data?.['v1/token'] || body?.data || body
   return payload?.url || payload?.token?.url || ''
 }
-async function fedapayRequest(env, path, options = {}) {
+async function fedapayRequest(env: any, path: string, options: RequestInit = {}) {
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   const result = await fetch(fedapayBase(env) + path, {
     ...options,
@@ -1265,7 +1265,7 @@ async function sunoHealth(request, env) {
   if (request.method !== 'GET') return response(405, { connected: false, error: 'method-not-allowed' })
   if (!env.SUNOAPI_KEY) return response(503, { connected: false, error: 'music-provider-not-configured' })
 
-  const cache = globalThis.caches?.default
+  const cache = (globalThis.caches as CacheStorage & { default?: Cache } | undefined)?.default
   const cacheKey = new Request(new URL('/__internal/suno-health', request.url).toString())
   try {
     const cached = cache ? await cache.match(cacheKey) : null
@@ -1726,7 +1726,7 @@ async function publicTracks(request, db, user = null) {
       audioUrl: '/api/public-audio?id=' + encodeURIComponent(track.id), publishedAt: track.publishedAt || null
     }
   })
-  enriched.sort((a, b) => { const ap = Number(a.homePosition || 0), bp = Number(b.homePosition || 0); if (ap > 0 && bp > 0) return ap - bp || (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount); if (ap > 0) return -1; if (bp > 0) return 1; return (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount) || new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0) })
+  enriched.sort((a, b) => { const ap = Number(a.homePosition || 0), bp = Number(b.homePosition || 0); if (ap > 0 && bp > 0) return ap - bp || (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount); if (ap > 0) return -1; if (bp > 0) return 1; return (b.likesCount * 3 + b.playCount) - (a.likesCount * 3 + a.playCount) || new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime() })
   return new Response(JSON.stringify({ tracks: enriched.slice(0, 40), displayMode }), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } })
 }
 async function trackEngagement(request, db, user) {
