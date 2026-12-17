@@ -332,13 +332,6 @@
         window.addEventListener('unhandledrejection', (event) => reportClientError(event.reason))
       })()
     </script>
-    <script>
-      if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('[Audinoo PWA]', error))
-        }, { once: true })
-      }
-    </script>
     <script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
   </body>
 </html>
