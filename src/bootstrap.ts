@@ -96,10 +96,13 @@ document.addEventListener("touchstart", (event: TouchEvent) => {
   if (!touch || document.querySelector(".auth-overlay.open")) return;
   const authButtons = document.querySelectorAll<HTMLElement>('.auth-trigger, a[href="#signup"], a[href="#login"]');
   let intendedButton: HTMLElement | null = null;
-  authButtons.forEach((button) => {
+  for (const button of authButtons) {
     const rect = button.getBoundingClientRect();
-    if (touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom) intendedButton = button;
-  });
+    if (touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+      intendedButton = button;
+      break;
+    }
+  }
   if (!intendedButton) return;
   latestAction = (intendedButton.getAttribute("aria-label") || intendedButton.innerText || intendedButton.textContent || intendedButton.id || "connexion").trim().slice(0, 100);
   latestActionAt = Date.now();
