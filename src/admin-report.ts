@@ -233,7 +233,7 @@ export async function createAdminPdfDocument(report) {
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
   })
 
-  const countryStartY = Math.min((doc.lastAutoTable?.finalY || y + 25) + 9, 255)
+  const countryStartY = Math.min((((doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || y + 25) + 9, 255)
   autoTable(doc, {
     startY: countryStartY,
     head: [['Pays', 'ISO', 'Comptes inscrits', 'Part']],
@@ -246,7 +246,7 @@ export async function createAdminPdfDocument(report) {
     columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' } }
   })
 
-  const noteY = (doc.lastAutoTable?.finalY || countryStartY) + 8
+  const noteY = (((doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || countryStartY) + 8
   if (noteY + 18 > doc.internal.pageSize.getHeight() - 18) doc.addPage()
   const finalNoteY = noteY + 18 > doc.internal.pageSize.getHeight() - 18 ? 18 : noteY
   doc.setFillColor(247, 244, 250)
@@ -256,7 +256,7 @@ export async function createAdminPdfDocument(report) {
   doc.setFontSize(7.5)
   doc.text(doc.splitTextToSize('Méthode : les inscriptions proviennent des profils Firebase; les visites sont des sessions anonymes enregistrées, pas nécessairement des personnes uniques. Les visites ne sont pas liées aux comptes et ne permettent pas de calculer un taux de conversion fiable. Aucun paiement, revenu ou coût n’étant disponible, aucune valorisation financière n’est estimée.', pageWidth - 2 * margin - 8), margin + 4, finalNoteY + 6)
 
-  const pageCount = doc.internal.getNumberOfPages()
+  const pageCount = doc.getNumberOfPages()
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page)
     const height = doc.internal.pageSize.getHeight()

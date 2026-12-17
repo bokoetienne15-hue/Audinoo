@@ -51,7 +51,7 @@ export async function verifyFirebaseToken(token, env) {
   return { uid: claims.sub, ...claims }
 }
 
-function toFirestore(value) {
+function toFirestore(value: any): any {
   if (value === null) return { nullValue: null }
   if (typeof value === 'boolean') return { booleanValue: value }
   if (typeof value === 'string') return { stringValue: value }
@@ -61,7 +61,7 @@ function toFirestore(value) {
   if (value && value.__serverTimestamp) return { timestampValue: new Date().toISOString() }
   return { mapValue: { fields: Object.fromEntries(Object.entries(value || {}).map(([k, v]) => [k, toFirestore(v)])) } }
 }
-function fromFirestore(value = {}) {
+function fromFirestore(value: any = {}): any {
   if ('nullValue' in value) return null
   if ('stringValue' in value) return value.stringValue
   if ('booleanValue' in value) return value.booleanValue
@@ -72,12 +72,33 @@ function fromFirestore(value = {}) {
   if ('mapValue' in value) return fromFields(value.mapValue.fields || {})
   return null
 }
-function fromFields(fields = {}) { return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromFirestore(v)])) }
+function fromFields(fields: Record<string, any> = {}): Record<string, any> { return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromFirestore(v)])) }
 function docPath(path) { return `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` }
 function resourceName(path) { return docPath(path) }
 
+declare global {
+  interface Error {
+    status?: number;
+    service?: string;
+    firebaseStatus?: string;
+    code?: string | number;
+    firestoreStatus?: string;
+    identityStatusText?: string;
+  }
+}
+
+export interface FirestoreRest {
+  runTransaction<T>(callback: (transaction: any) => Promise<T>): Promise<T>;
+  doc(path: string): { path: string };
+  collection(path: string): any;
+  set(path: string, data: Record<string, any>, merge?: boolean): Promise<void>;
+  getDocument(path: string): Promise<any>;
+}
+
 export class FirestoreRest {
-  constructor(env) { this.env = env; this.tokens = new Map() }
+  private env: Record<string, string | undefined>
+  private tokens = new Map<string, { value: string; expiry: number }>()
+  constructor(env: Record<string, string | undefined>) { this.env = env }
   async accessToken(scope = 'https://www.googleapis.com/auth/datastore') {
     const cached = this.tokens.get(scope)
     if (cached && cached.expiry > Date.now() + 60000) return cached.value
@@ -98,13 +119,13 @@ export class FirestoreRest {
     this.tokens.set(scope, { value: result.access_token, expiry: Date.now() + Number(result.expires_in || 3600) * 1000 })
     return result.access_token
   }
-  async request(path, init = {}) {
+  async request(path: string, init: RequestInit = {}) {
     const headers = { authorization: 'Bearer ' + await this.accessToken(), 'content-type': 'application/json', ...(init.headers || {}) }
     const retryableQuery = path.endsWith(':runQuery') && (!init.method || init.method === 'POST')
     for (let attempt = 0; ; attempt++) {
       const response = await fetch('https://firestore.googleapis.com/v1/' + path, { ...init, headers })
       const rawBody = await response.text()
-      let body = {}
+      let body: any = {}
       try { body = rawBody ? JSON.parse(rawBody) : {} } catch {}
       if (!response.ok) {
         if (retryableQuery && response.status === 429 && body.error?.status !== 'RESOURCE_EXHAUSTED' && !/quota exceeded/i.test(String(body.error?.message || '')) && attempt < 2) {
@@ -123,13 +144,13 @@ export class FirestoreRest {
       return body
     }
   }
-  async get(path, transaction) {
+  async get(path: string, transaction?: string) {
     const suffix = transaction ? '?transaction=' + encodeURIComponent(transaction) : ''
     try { const d = await this.request(docPath(path) + suffix); return { exists: true, data: fromFields(d.fields), name: d.name } }
     catch (e) { if (e.status === 404) return { exists: false, data: null }; throw e }
   }
   async begin() { return (await this.request(docPath('') .replace(/documents\/$/, 'documents:beginTransaction'), { method: 'POST', body: JSON.stringify({ options: { readWrite: {} } }) })).transaction }
-  async commit(writes, transaction) {
+  async commit(writes: any[], transaction?: string) {
     return this.request(docPath('').replace(/documents\/$/, 'documents:commit'), { method: 'POST', body: JSON.stringify({ writes, ...(transaction ? { transaction } : {}) }) })
   }
   async rollback(transaction) {
@@ -138,7 +159,7 @@ export class FirestoreRest {
   async runQuery(structuredQuery, parent = '') {
     return this.request(docPath(parent).replace(/\/$/, '') + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) })
   }
-  async identityRequest(path, init = {}) {
+  async identityRequest(path: string, init: RequestInit = {}) {
     const token = await this.accessToken('https://www.googleapis.com/auth/identitytoolkit')
     const response = await fetch('https://identitytoolkit.googleapis.com/v1/' + path, { ...init, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', ...(init.headers || {}) } })
     const body = await response.json().catch(() => ({}))
@@ -151,10 +172,10 @@ export class FirestoreRest {
     }
     return body
   }
-  writeSet(path, data, update = false) {
+  writeSet(path: string, data: Record<string, any>, update = false) {
     const fields = Object.fromEntries(Object.entries(data).filter(([,v]) => !(v && v.__serverTimestamp)).map(([k,v]) => [k, toFirestore(v)]))
     const transforms = Object.entries(data).filter(([,v]) => v && v.__serverTimestamp).map(([fieldPath]) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }))
-    const write = update
+    const write: any = update
       ? { update: { name: resourceName(path), fields }, updateMask: { fieldPaths: Object.keys(fields) } }
       : { update: { name: resourceName(path), fields }, currentDocument: { exists: false } }
     if (transforms.length) write.updateTransforms = transforms
@@ -210,7 +231,7 @@ FirestoreRest.prototype.collection = function(path) {
 FirestoreRest.prototype.set = async function(path, data, merge = false) {
   const fields = Object.fromEntries(Object.entries(data).filter(([,v]) => !(v && v.__serverTimestamp)).map(([k,v]) => [k, toFirestore(v)]))
   const transforms = Object.entries(data).filter(([,v]) => v && v.__serverTimestamp).map(([fieldPath]) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }))
-  const write = { update: { name: resourceName(path), fields }, ...(merge ? { updateMask: { fieldPaths: Object.keys(fields) } } : {}) }
+  const write: any = { update: { name: resourceName(path), fields }, ...(merge ? { updateMask: { fieldPaths: Object.keys(fields) } } : {}) }
   if (transforms.length) write.updateTransforms = transforms
   await this.commit([write])
 }

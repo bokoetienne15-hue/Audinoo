@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "audinoo-test",
-  "main": "cloudflare/worker.js",
+  "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-03",
   "vars": {
     "FEDAPAY_ENVIRONMENT": "live"
