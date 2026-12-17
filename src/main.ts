@@ -8,6 +8,26 @@ import { auth, authPersistenceReady, db, googleProvider } from './firebase.ts'
 
 const app = document.querySelector<HTMLElement>('#app')
 
+type AudinooApiError = Error & {
+  providerMessage?: string
+  providerCode?: string
+  providerDetails?: string
+  status?: number
+  code?: string
+  service?: string
+}
+
+type AudinooApiBody = Record<string, any> & {
+  error?: string
+  providerMessage?: string
+  providerCode?: string | number | null
+  providerDetails?: string
+  service?: string
+  upstreamStatusText?: string
+  details?: string
+  upstreamCode?: string | number | null
+}
+
 function replaceNodeChildren(node, ...children) {
   while (node.firstChild) node.removeChild(node.firstChild)
   children.forEach((child) => {
@@ -4836,7 +4856,7 @@ function renderGenerationTracks(container, tracks) {
     player.addEventListener('durationchange', () => { if (activeLibraryAudio === player) syncLibraryMiniPlayer() })
     play.addEventListener('click', async () => {
       if (player.paused) {
-        document.querySelectorAll<HTMLElement>('.generation-track audio').forEach(other => { if (other !== player && !other.paused) other.pause() })
+        document.querySelectorAll<HTMLAudioElement>('.generation-track audio').forEach(other => { if (other !== player && !other.paused) other.pause() })
         if (track.audioUrl.startsWith('/api/') && player.dataset.loaded !== 'true') {
           showLoadingSpinner()
           try { await preparePrivateAudio(); await player.play() }
@@ -4908,7 +4928,7 @@ libraryMiniPlay.addEventListener('click', async () => {
   catch (error) { console.warn('[Audinoo mini player]', error) }
 })
 async function playLibraryTrackAtOffset(offset, label) {
-  const songs = [...libraryGenerationList.querySelectorAll<HTMLElement>('.library-song-item audio')]
+  const songs = [...libraryGenerationList.querySelectorAll<HTMLAudioElement>('.library-song-item audio')]
   if (!songs.length) return
   const currentIndex = songs.indexOf(activeLibraryAudio)
   const nextIndex = currentIndex < 0 ? (offset > 0 ? 0 : songs.length - 1) : (currentIndex + offset + songs.length) % songs.length
@@ -5302,7 +5322,7 @@ function generationErrorMessage(errorCode) {
   return messages[errorCode] || 'La création n’a pas pu démarrer. Réessaie plus tard.'
 }
 
-async function callAudinooApi(path, options = {}) {
+async function callAudinooApi(path: string, options: RequestInit = {}): Promise<AudinooApiBody> {
   const user = auth.currentUser
   if (!user) throw new Error('invalid-session')
   const token = await user.getIdToken()
@@ -5310,9 +5330,9 @@ async function callAudinooApi(path, options = {}) {
     ...options,
     headers: { authorization: `Bearer ${token}`, ...(options.body && !(typeof FormData !== 'undefined' && options.body instanceof FormData) ? { 'content-type': 'application/json' } : {}), ...options.headers }
   })
-  const body = await response.json().catch(() => ({}))
+  const body = await response.json().catch(() => ({})) as AudinooApiBody
   if (!response.ok) {
-    const error = new Error(body.error || 'generation-failed')
+    const error = new Error(body.error || 'generation-failed') as AudinooApiError
     error.providerMessage = typeof body.providerMessage === 'string' ? body.providerMessage.slice(0, 240) : ''
     error.providerCode = body.providerCode == null ? '' : String(body.providerCode)
     error.providerDetails = [
@@ -6853,7 +6873,7 @@ countrySubmit.addEventListener('click', async () => {
   }
 })
 // Signup names are display names; unique usernames are generated automatically.
-async function completeGoogleSignIn(result, mode, onStep = () => {}) {
+async function completeGoogleSignIn(result, mode, onStep: (step: string) => void = () => {}) {
   const user = result.user
   onStep('lecture du profil Google dans Firestore')
   const name = user.displayName || user.email
@@ -7068,6 +7088,7 @@ if (initialSignupIntent) {
   }
 }
 
+let redirectOperationStep = ''
 const pendingGoogleRedirectMode = readBrowserStorage('sessionStorage', 'audinoo-google-redirect-mode')
 if (pendingGoogleRedirectMode) {
   authFlowInProgress = true
