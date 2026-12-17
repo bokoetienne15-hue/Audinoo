@@ -4,7 +4,7 @@ import windSilhouette2 from './assets/wind-silhouette-2.png'
 import windSilhouette3 from './assets/wind-silhouette-3.png'
 import { createUserWithEmailAndPassword, deleteUser, getAdditionalUserInfo, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, getRedirectResult, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth'
 import { addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
-import { auth, authPersistenceReady, db, googleProvider } from './firebase.js'
+import { auth, authPersistenceReady, db, googleProvider } from './firebase.ts'
 
 const app = document.querySelector('#app')
 
@@ -2975,7 +2975,7 @@ async function downloadAdminReport(exportKind) {
   reportExportStatus.textContent = 'Préparation du rapport…'
   try {
     const report = makeAdminReportData()
-    const exporter = await import('./admin-report.js')
+    const exporter = await import('./admin-report.ts')
     if (exportKind === 'excel') await exporter.exportAdminExcel(report)
     else await exporter.exportAdminPdf(report)
     reportExportStatus.textContent = `Rapport ${exportKind === 'excel' ? 'Excel' : 'PDF'} téléchargé.`
