@@ -8,6 +8,13 @@ import { auth, authPersistenceReady, db, googleProvider } from './firebase.ts'
 
 const app = document.querySelector<HTMLElement>('#app')
 
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('./sw.ts', import.meta.url), { type: 'module' })
+      .catch((error) => console.warn('[Audinoo PWA]', error))
+  }, { once: true })
+}
+
 type AudinooApiError = Error & {
   providerMessage?: string
   providerCode?: string
