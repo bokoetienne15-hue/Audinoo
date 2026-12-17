@@ -1,3 +1,4 @@
+import './bootstrap.ts'
 import './style.css'
 import windSilhouette1 from './assets/wind-silhouette-1.png'
 import windSilhouette2 from './assets/wind-silhouette-2.png'
