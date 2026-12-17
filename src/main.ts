@@ -4022,7 +4022,7 @@ function attachVoiceRecorder(options: { input: HTMLInputElement; preview: HTMLEl
         stopButton.hidden = true
         countdown.textContent = 'Enregistrement terminé'
       })
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext
+      const AudioContextClass = window.AudioContext
       if (AudioContextClass) {
         try {
           audioContext = new AudioContextClass()
@@ -4394,7 +4394,7 @@ function parkActiveLibraryEntry() {
   if (!activeLibraryAudio || activeLibraryAudio.paused) return
   const entry = activeLibraryAudio.closest('.library-generation-entry')
   if (!entry) return
-  parkedLibraryTaskId = activeLibraryAudio.closest('.library-song-row')?.dataset.libraryTask || entry.querySelector<HTMLElement>('[data-library-task]')?.dataset.libraryTask || ''
+  parkedLibraryTaskId = activeLibraryAudio.closest<HTMLElement>('.library-song-row')?.dataset.libraryTask || entry.querySelector<HTMLElement>('[data-library-task]')?.dataset.libraryTask || ''
   parkedLibraryEntry = entry
   libraryPlaybackParking.append(entry)
 }
@@ -4414,7 +4414,7 @@ function restoreActiveLibraryEntry() {
 document.addEventListener('play', (event) => {
   const current = event.target
   if (!(current instanceof HTMLAudioElement)) return
-  document.querySelectorAll<HTMLElement>('audio').forEach(other => {
+  document.querySelectorAll<HTMLAudioElement>('audio').forEach(other => {
     if (other !== current && !other.paused) other.pause()
   })
 }, true)
@@ -4593,7 +4593,7 @@ function getSongFeedbackDialog() {
     }
     const user=auth.currentUser
     const form=event.currentTarget
-    const formData=new FormData(form)
+    const formData=new FormData(form as HTMLFormElement)
     const selectedRatings=[...new Set(formData.getAll('rating').map(Number).filter(value=>Number.isInteger(value)&&value>=1&&value<=5))].sort((a,b)=>a-b)
     const rating=selectedRatings.length?Math.max(...selectedRatings):0
     const topic=String(formData.get('topic')||'Expérience générale').slice(0,80)
@@ -5303,9 +5303,6 @@ function generationErrorMessage(errorCode) {
     'payment-amount-mismatch': 'Le montant de cette transaction ne correspond pas à la commande Audinoo.',
     'payment-processing-failed': 'Une erreur est survenue pendant le traitement du paiement. Aucun crédit ne sera ajouté sans confirmation FedaPay.',
     'track-purchase-failed': 'Le déblocage de cette chanson n’a pas pu être préparé. Aucun paiement n’a été confirmé. Réessaie ou contacte le support si le problème persiste.',
-    'payment-confirmation-failed': 'FedaPay n’a pas encore permis de confirmer le paiement. Le téléchargement reste verrouillé jusqu’à confirmation.',
-    'payment-order-not-found': 'La commande de déblocage est introuvable. Aucun téléchargement n’a été débloqué.',
-    'payment-amount-mismatch': 'Le montant reçu ne correspond pas au prix du téléchargement. Le cadenas reste en place.',
     'payment-account-not-found': 'La chanson ou la commande associée au paiement est introuvable. Contacte le support avant de refaire un paiement.',
     'invalid-transaction-id': 'La référence de paiement FedaPay est invalide. Le téléchargement reste verrouillé.',
     'invalid-track': 'Cette chanson ne peut pas être identifiée. Actualise ta bibliothèque puis réessaie.',
