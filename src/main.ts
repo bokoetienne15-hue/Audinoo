@@ -433,7 +433,7 @@ workspace.append(logoutDialog)
 const logoutDialogError = logoutDialog.querySelector<HTMLElement>('#logout-dialog-error')
 logoutDialog.querySelector<HTMLButtonElement>('.logout-cancel-button').addEventListener('click', () => logoutDialog.close('cancel'))
 logoutDialog.querySelector<HTMLButtonElement>('.logout-confirm-button').addEventListener('click', async (event) => {
-  const confirmButton = event.currentTarget
+  const confirmButton = event.currentTarget as HTMLButtonElement
   confirmButton.disabled = true
   logoutDialogError.hidden = true
   try {
@@ -1253,19 +1253,21 @@ workspaceSettingsPage.querySelector<HTMLFormElement>('#settings-profile-form').a
 workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-theme').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-theme-status')
   const previous = settingsPreferences.theme
-  applyWorkspaceTheme(event.target.value)
-  try { await saveWorkspacePreferences({ theme: event.target.value }, status) }
-  catch { event.target.value = previous; applyWorkspaceTheme(previous) }
+  const select = event.currentTarget as HTMLSelectElement
+  applyWorkspaceTheme(select.value)
+  try { await saveWorkspacePreferences({ theme: select.value }, status) }
+  catch { select.value = previous; applyWorkspaceTheme(previous) }
 })
 workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-announcements').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-notifications-status')
   const previous = settingsPreferences.announcements !== false
-  notificationControl.hidden = !event.target.checked
-  try { await saveWorkspacePreferences({ announcements: event.target.checked }, status) }
-  catch { event.target.checked = previous; notificationControl.hidden = !previous }
+  const checkbox = event.currentTarget as HTMLInputElement
+  notificationControl.hidden = !checkbox.checked
+  try { await saveWorkspacePreferences({ announcements: checkbox.checked }, status) }
+  catch { checkbox.checked = previous; notificationControl.hidden = !previous }
 })
 workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-email-newsletter').addEventListener('change', async (event) => {
-  const checkbox = event.target
+  const checkbox = event.currentTarget as HTMLInputElement
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-email-newsletter-status')
   const previous = settingsPreferences.emailNewsletter === true
   checkbox.disabled = true
@@ -1292,9 +1294,10 @@ workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-email-newslette
 workspaceSettingsPage.querySelector<HTMLSelectElement>('#settings-playback-rate').addEventListener('change', async (event) => {
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-audio-status')
   const previous = settingsPreferences.playbackRate || 1
-  applyWorkspacePlaybackRate(event.target.value)
-  try { await saveWorkspacePreferences({ playbackRate: Number(event.target.value) }, status) }
-  catch { event.target.value = String(previous); applyWorkspacePlaybackRate(previous) }
+  const select = event.currentTarget as HTMLSelectElement
+  applyWorkspacePlaybackRate(select.value)
+  try { await saveWorkspacePreferences({ playbackRate: Number(select.value) }, status) }
+  catch { select.value = String(previous); applyWorkspacePlaybackRate(previous) }
 })
 const passwordResetButton = workspaceSettingsPage.querySelector<HTMLButtonElement>('#settings-password-reset')
 function syncPasswordResetAvailability(user) {
@@ -1306,7 +1309,7 @@ function syncPasswordResetAvailability(user) {
     : 'Ce compte utilise Google pour se connecter. Son mot de passe se gère dans les paramètres de sécurité Google.'
 }
 passwordResetButton.addEventListener('click', async (event) => {
-  const button = event.currentTarget
+  const button = event.currentTarget as HTMLButtonElement
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-security-status')
   const user = auth.currentUser
   if (!user?.email) { status.textContent = 'Aucune adresse e-mail associée à ce compte.'; return }
@@ -1324,7 +1327,7 @@ passwordResetButton.addEventListener('click', async (event) => {
   } finally { button.disabled = false }
 })
 workspaceSettingsPage.querySelector<HTMLInputElement>('#settings-photo-input').addEventListener('change', async (event) => {
-  const input = event.currentTarget
+  const input = event.currentTarget as HTMLInputElement
   const file = input.files?.[0]
   const user = auth.currentUser
   const status = workspaceSettingsPage.querySelector<HTMLElement>('#settings-profile-status')
