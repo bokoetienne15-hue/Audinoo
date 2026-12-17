@@ -26,7 +26,7 @@ const clean = (root: Node): void => {
 clean(document.body);
 new MutationObserver((records) => {
   records.forEach((record) => record.addedNodes.forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE && isOrphan(node.nodeValue)) node.remove();
+    if (node.nodeType === Node.TEXT_NODE && isOrphan(node.nodeValue)) node.parentNode?.removeChild(node);
     else if (node.nodeType === Node.ELEMENT_NODE) clean(node);
   }));
 }).observe(document.body, { childList: true, subtree: true });
