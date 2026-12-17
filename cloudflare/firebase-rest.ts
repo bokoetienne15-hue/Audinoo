@@ -144,13 +144,13 @@ export class FirestoreRest {
       return body
     }
   }
-  async get(path, transaction) {
+  async get(path: string, transaction?: string) {
     const suffix = transaction ? '?transaction=' + encodeURIComponent(transaction) : ''
     try { const d = await this.request(docPath(path) + suffix); return { exists: true, data: fromFields(d.fields), name: d.name } }
     catch (e) { if (e.status === 404) return { exists: false, data: null }; throw e }
   }
   async begin() { return (await this.request(docPath('') .replace(/documents\/$/, 'documents:beginTransaction'), { method: 'POST', body: JSON.stringify({ options: { readWrite: {} } }) })).transaction }
-  async commit(writes, transaction) {
+  async commit(writes: any[], transaction?: string) {
     return this.request(docPath('').replace(/documents\/$/, 'documents:commit'), { method: 'POST', body: JSON.stringify({ writes, ...(transaction ? { transaction } : {}) }) })
   }
   async rollback(transaction) {
@@ -172,7 +172,7 @@ export class FirestoreRest {
     }
     return body
   }
-  writeSet(path, data, update = false) {
+  writeSet(path: string, data: Record<string, any>, update = false) {
     const fields = Object.fromEntries(Object.entries(data).filter(([,v]) => !(v && v.__serverTimestamp)).map(([k,v]) => [k, toFirestore(v)]))
     const transforms = Object.entries(data).filter(([,v]) => v && v.__serverTimestamp).map(([fieldPath]) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }))
     const write: any = update
