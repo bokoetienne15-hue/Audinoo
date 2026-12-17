@@ -1,5 +1,6 @@
 import './bootstrap.ts'
 import './style.css'
+import './studio-desktop.css'
 import windSilhouette1 from './assets/wind-silhouette-1.png'
 import windSilhouette2 from './assets/wind-silhouette-2.png'
 import windSilhouette3 from './assets/wind-silhouette-3.png'
