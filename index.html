@@ -29,7 +29,6 @@
     <meta name="twitter:title" content="Audinoo — Transforme ton imagination en musique" />
     <meta name="twitter:description" content="Une plateforme africaine pour créer des musiques originales avec l'intelligence artificielle." />
     <title>Audinoo — Transforme ton imagination en musique</title>
-    <script>document.documentElement.classList.add('js');</script>
     <style>
       /* Écran de chargement Audinoo : remplacé par l'application dès son initialisation. */
       html,body{margin:0;min-width:320px;min-height:100%;background:#05050d;color:#f8f7ff}
@@ -120,27 +119,6 @@
     </script>
   </head>
   <body>
-    <script>
-      // Retire le fragment de fermeture parasite s'il est injecté comme texte dans la page.
-      (() => {
-        const isOrphan = (value) => (value || '').trim() === '/>';
-        const clean = (root) => {
-          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-          const nodes = [];
-          while (walker.nextNode()) {
-            if (isOrphan(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
-          }
-          nodes.forEach((node) => node.remove());
-        };
-        clean(document.body);
-        new MutationObserver((records) => {
-          records.forEach((record) => record.addedNodes.forEach((node) => {
-            if (node.nodeType === Node.TEXT_NODE && isOrphan(node.nodeValue)) node.remove();
-            else if (node.nodeType === Node.ELEMENT_NODE) clean(node);
-          }));
-        }).observe(document.body, { childList: true, subtree: true });
-      })();
-    </script>
     <div id="app">
       <!-- Écran initial propre : le module remplace ce contenu dès que l'application est prête à être montée. -->
       <main class="audinoo-loader" role="status" aria-live="polite" aria-label="Chargement d'Audinoo">
@@ -225,113 +203,6 @@
         </footer>
       </main>
     </div>
-    <script>
-      (() => {
-        let notice
-        let latestAction = ''
-        let latestActionAt = 0
-        const findControl = (target) => {
-          let control = target
-          if (control && control.nodeType !== 1) control = control.parentElement
-          while (control && control !== document) {
-            const tagName = String(control.tagName || '').toLowerCase()
-            if (tagName === 'button' || (tagName === 'input' && control.type === 'submit') || (tagName === 'a' && ['#signup', '#login'].includes(control.getAttribute('href'))) || control.getAttribute('role') === 'button' || control.getAttribute('data-auth')) return control
-            control = control.parentElement
-          }
-          return null
-        }
-        document.addEventListener('click', (event) => {
-          const control = findControl(event.target)
-          if (!control) return
-          latestAction = (control.getAttribute('aria-label') || control.innerText || control.textContent || control.id || 'bouton sans libellé').trim().slice(0, 100)
-          latestActionAt = Date.now()
-        }, true)
-
-        const reportClientError = (error, source = '') => {
-          const message = error && typeof error.message === 'string' ? error.message : String(error || 'Erreur inconnue')
-          const stack = error && typeof error.stack === 'string' ? error.stack : ''
-          if (!notice) {
-            notice = document.createElement('section')
-            notice.setAttribute('role', 'alert')
-            notice.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;max-height:min(55vh,420px);overflow:auto;padding:14px 16px;border:1px solid #ff7588;border-radius:12px;background:#25121b;color:#fff;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px #0009'
-            const heading = document.createElement('strong')
-            heading.textContent = 'Erreur Audinoo — action interrompue'
-            const action = document.createElement('p')
-            const detail = document.createElement('p')
-            const location = document.createElement('small')
-            const disclosure = document.createElement('details')
-            const summary = document.createElement('summary')
-            const stackText = document.createElement('pre')
-            const close = document.createElement('button')
-            summary.textContent = 'Détails techniques'
-            stackText.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;max-height:180px;overflow:auto;user-select:text'
-            disclosure.append(summary, stackText)
-            close.type = 'button'
-            close.textContent = 'Fermer'
-            close.style.cssText = 'margin-top:8px;padding:7px 12px;border:1px solid #ffffff55;border-radius:8px;background:#ffffff12;color:white;font:inherit'
-            close.addEventListener('click', () => { notice.hidden = true })
-            notice.append(heading, action, detail, location, disclosure, close)
-            document.body.append(notice)
-            notice._errorFields = { action, detail, location, disclosure, stackText }
-          }
-          const fields = notice._errorFields
-          fields.action.textContent = Date.now() - latestActionAt < 15000 ? `Bouton/action : ${latestAction}` : 'Action : erreur JavaScript'
-          fields.detail.textContent = `${error && error.name ? `${error.name}: ` : ''}${message}`
-          fields.location.textContent = source ? `Emplacement : ${source}` : ''
-          fields.location.hidden = !source
-          fields.stackText.textContent = stack || message
-          fields.disclosure.hidden = !stack
-          notice.hidden = false
-        }
-        document.addEventListener('touchstart', (event) => {
-          const touch = event.touches && event.touches[0]
-          if (!touch) return
-          // The auth modal intentionally covers the page. Do not treat the
-          // covered signup/login links underneath it as blocked touch targets.
-          if (document.querySelector('.auth-overlay.open')) return
-          const authButtons = document.querySelectorAll('.auth-trigger, a[href="#signup"], a[href="#login"]')
-          let intendedButton = null
-          authButtons.forEach((button) => {
-            const rect = button.getBoundingClientRect()
-            if (touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom) intendedButton = button
-          })
-          if (!intendedButton) return
-          latestAction = (intendedButton.getAttribute('aria-label') || intendedButton.innerText || intendedButton.textContent || intendedButton.id || 'connexion').trim().slice(0, 100)
-          latestActionAt = Date.now()
-          const hitTarget = document.elementFromPoint(touch.clientX, touch.clientY)
-          const actualControl = findControl(hitTarget)
-          if (actualControl !== intendedButton && !intendedButton.contains(actualControl)) {
-            const describe = (element) => {
-              if (!element) return 'aucun élément détecté'
-              const tag = String(element.tagName || 'élément').toLowerCase()
-              const id = element.id ? `#${element.id}` : ''
-              const classes = typeof element.className === 'string' && element.className.trim()
-                ? `.${element.className.trim().replace(/\s+/g, '.')}`
-                : ''
-              const style = window.getComputedStyle(element)
-              return `<${tag}${id}${classes}> (position: ${style.position}; z-index: ${style.zIndex}; pointer-events: ${style.pointerEvents})`
-            }
-            const cover = describe(hitTarget)
-            reportClientError(new Error(`Le toucher vise « ${latestAction} », mais ${cover} intercepte le toucher au-dessus du bouton.`), 'diagnostic tactile mobile')
-            return
-          }
-          const checkOpen = () => {
-            if (!document.querySelector('.auth-overlay.open')) {
-              reportClientError(new Error(`Le téléphone a bien transmis le toucher à « ${latestAction} », mais le formulaire ne s’est pas ouvert. Vérifie le détail technique ci-dessous.`), 'diagnostic tactile mobile')
-            }
-          }
-          const onEnd = () => {
-            document.removeEventListener('touchcancel', onCancel, true)
-            window.setTimeout(checkOpen, 500)
-          }
-          const onCancel = () => document.removeEventListener('touchend', onEnd, true)
-          document.addEventListener('touchend', onEnd, { once: true, capture: true, passive: true })
-          document.addEventListener('touchcancel', onCancel, { once: true, capture: true, passive: true })
-        }, { capture: true, passive: true })
-        window.addEventListener('error', (event) => reportClientError(event.error || event.message, event.filename ? `${event.filename}:${event.lineno || 0}:${event.colno || 0}` : ''))
-        window.addEventListener('unhandledrejection', (event) => reportClientError(event.reason))
-      })()
-    </script>
-    <script type="module" src="/src/main.ts" onerror="document.documentElement.classList.remove('js')"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
