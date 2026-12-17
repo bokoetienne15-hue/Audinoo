@@ -3864,7 +3864,7 @@ discoveryVoiceToggle?.addEventListener('click', () => {
     document.body.classList.remove('discovery-voice-screen-open')
   }
 })
-function voiceFileDuration(file) {
+function voiceFileDuration(file: File): Promise<number> {
   return new Promise(resolve => {
     const url = URL.createObjectURL(file)
     const audio = new Audio()
@@ -3878,14 +3878,14 @@ function voiceFileDuration(file) {
     audio.src = url
   })
 }
-function clearVoicePreview(preview) {
+function clearVoicePreview(preview: HTMLElement | null): void {
   if (!preview) return
   if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl)
   preview.dataset.objectUrl = ''
   preview.replaceChildren()
   preview.hidden = true
 }
-function setVoiceFile(input, file, preview, readyButton) {
+function setVoiceFile(input: HTMLInputElement, file: File, preview: HTMLElement, readyButton: HTMLButtonElement | null): void {
   if (!file || !preview) return
   clearVoicePreview(preview)
   const transfer = new DataTransfer()
@@ -3943,10 +3943,10 @@ function setVoiceFile(input, file, preview, readyButton) {
   preview.replaceChildren(audio, play, body)
   preview.hidden = false
   if (input === discoveryVoiceSource) discoveryVoiceValidate.disabled = !(file && discoveryVoiceConsent.checked && discoveryVoiceSourceDurationValid)
-  else if (input === discoveryVoiceVerificationFile) document.querySelector<HTMLElement>('#discovery-voice-to-step3').disabled = !(file && discoveryVoiceVerificationDurationValid)
+  else if (input === discoveryVoiceVerificationFile) document.querySelector<HTMLButtonElement>('#discovery-voice-to-step3').disabled = !(file && discoveryVoiceVerificationDurationValid)
   else if (readyButton) readyButton.disabled = false
 }
-function attachVoiceRecorder(options) {
+function attachVoiceRecorder(options: { input: HTMLInputElement; preview: HTMLElement; startButton: HTMLButtonElement | null; stopButton: HTMLButtonElement | null; countdown: HTMLElement | null; timer: HTMLElement | null; waveform: HTMLElement | null; filename: string; readyButton: HTMLButtonElement | null; statusMessage: HTMLElement }): void {
   const { input, preview, startButton, stopButton, countdown, timer, waveform, filename, readyButton, statusMessage } = options
   let recorder = null
   let stream = null
@@ -4009,7 +4009,7 @@ function attachVoiceRecorder(options) {
           } else {
             if (input === discoveryVoiceSource) {
               discoveryVoiceSourceDurationValid = true
-              document.querySelector<HTMLElement>('#discovery-voice-end').value = String(Math.max(5, Math.min(30, Math.floor(duration || 15))))
+              document.querySelector<HTMLInputElement>('#discovery-voice-end').value = String(Math.max(5, Math.min(30, Math.floor(duration || 15))))
             }
             if (input === discoveryVoiceVerificationFile) discoveryVoiceVerificationDurationValid = true
             setVoiceFile(input, audioFile, preview, readyButton)
@@ -4076,9 +4076,9 @@ function attachVoiceRecorder(options) {
 function updateDiscoveryVoiceNext() {
   discoveryVoiceValidate.disabled = !discoveryVoiceSource.files?.[0] || !discoveryVoiceConsent.checked || !discoveryVoiceSourceDurationValid
 }
-const discoveryVoiceImportChoice = document.querySelector<HTMLElement>('#discovery-voice-import-choice')
-const discoveryVoiceRecordChoice = document.querySelector<HTMLElement>('#discovery-voice-record-choice')
-const discoveryVoiceSourceBack = document.querySelector<HTMLElement>('#discovery-voice-source-back')
+const discoveryVoiceImportChoice = document.querySelector<HTMLButtonElement>('#discovery-voice-import-choice')
+const discoveryVoiceRecordChoice = document.querySelector<HTMLButtonElement>('#discovery-voice-record-choice')
+const discoveryVoiceSourceBack = document.querySelector<HTMLButtonElement>('#discovery-voice-source-back')
 discoveryVoiceImportChoice?.addEventListener('click', () => {
   setDiscoveryVoiceStep(1)
   discoveryVoiceSourceChoices.hidden = true
@@ -4236,7 +4236,7 @@ document.querySelector<HTMLElement>('#discovery-voice-to-step3')?.addEventListen
   discoveryVoiceStatus.textContent = 'Étape 3 · Donne un nom à ta voix pour l’enregistrer dans ta bibliothèque.'
 })
 discoveryVoiceCreate?.addEventListener('click', async () => {
-  discoveryVoiceName = document.querySelector<HTMLElement>('#discovery-voice-name').value.trim() || 'Ma voix'
+  discoveryVoiceName = document.querySelector<HTMLInputElement>('#discovery-voice-name').value.trim() || 'Ma voix'
   const file = discoveryVoiceVerificationFile.files?.[0]
   if (!file || !file.type.startsWith('audio/') || !discoveryVoiceTaskId) {
     discoveryVoiceStatus.textContent = 'Ajoute ton enregistrement de vérification.'
@@ -4496,7 +4496,7 @@ const generationStatusLabels = {
   SENSITIVE_WORD_ERROR: 'Le prompt contient des termes que le service ne peut pas traiter.'
 }
 
-function createGenerationCard(generation) {
+function createGenerationCard(generation: any): HTMLElement {
   const card = document.createElement('article')
   card.className = 'generation-card'
   card.dataset.taskId = generation.taskId
@@ -5656,9 +5656,9 @@ if (paymentReturnType === 'credits') {
   })()
 }
 
-let pendingGenerationPreview = null
+let pendingGenerationPreview: any = null
 
-function openLibraryForGenerationPreview(preview) {
+function openLibraryForGenerationPreview(preview: any): void {
   pendingGenerationPreview = preview
   homeWorkspacePage.hidden = true
   studioWorkspacePage.hidden = true
@@ -5827,7 +5827,7 @@ async function submitGeneration({ prompt, style = '', title = '', customMode = f
     pendingGenerationPreview = null
   }
 
-  const preview = {
+  const preview: any = {
     id: 'preview-' + Date.now(),
     prompt: cleanPrompt,
     style: cleanStyle,
@@ -5960,14 +5960,14 @@ const authTitle = document.querySelector<HTMLElement>('#auth-title')
 const authIntro = document.querySelector<HTMLElement>('#auth-intro')
 const authFeedback = document.querySelector<HTMLElement>('#auth-feedback')
 const authBrowserGuidance = document.querySelector<HTMLElement>('#auth-browser-guidance')
-const authSubmit = document.querySelector<HTMLElement>('#auth-submit')
+const authSubmit = document.querySelector<HTMLButtonElement>('#auth-submit')
 const authSwitch = document.querySelector<HTMLElement>('#auth-switch')
 const authForm = document.querySelector<HTMLElement>('#auth-form')
 const authUsername = document.querySelector<HTMLElement>('#auth-username')
 const signupOnlyFields = document.querySelectorAll<HTMLElement>('.signup-only')
 const usernameFeedback = document.querySelector<HTMLElement>('#username-feedback')
 const usernameSuggestions = document.querySelector<HTMLElement>('#username-suggestions')
-const googleButton = document.querySelector<HTMLElement>('.google-button')
+const googleButton = document.querySelector<HTMLButtonElement>('.google-button')
 const heroHeadline = document.querySelector<HTMLElement>('#typed-headline')
 const currencyToggle = document.querySelector<HTMLElement>('#currency-toggle')
 const currencyOptions = document.querySelectorAll<HTMLElement>('.currency-option')
@@ -5978,7 +5978,7 @@ const countrySearch = document.querySelector<HTMLElement>('#country-search')
 const countryOptions = document.querySelector<HTMLElement>('#country-options')
 const countrySelection = document.querySelector<HTMLElement>('#country-selection')
 const countryError = document.querySelector<HTMLElement>('#country-error')
-const countrySubmit = document.querySelector<HTMLElement>('#country-submit')
+const countrySubmit = document.querySelector<HTMLButtonElement>('#country-submit')
 let authMode = 'login'
 let usernameIsAvailable = false
 let usernameCheckTimer
@@ -6277,9 +6277,9 @@ function showAuthError(error, mode, operationStep = '') {
   console.error(`[Audinoo ${mode}] ${operationStep || 'authentification'} failed`, error)
 }
 
-const authEmail = document.querySelector<HTMLElement>('#auth-email')
-const authPassword = document.querySelector<HTMLElement>('#auth-password')
-const authPasswordConfirm = document.querySelector<HTMLElement>('#auth-password-confirm')
+const authEmail = document.querySelector<HTMLInputElement>('#auth-email')
+const authPassword = document.querySelector<HTMLInputElement>('#auth-password')
+const authPasswordConfirm = document.querySelector<HTMLInputElement>('#auth-password-confirm')
 
 function normalizeUsername(value) {
   return value.trim().toLowerCase()
