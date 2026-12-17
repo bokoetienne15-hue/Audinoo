@@ -2876,7 +2876,7 @@ adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-period').ad
 adminRevenueSection.querySelector<HTMLSelectElement>('#admin-revenue-country').addEventListener('change', renderAdminRevenue)
 adminRevenueSection.querySelector<HTMLButtonElement>('#admin-refresh-revenue').addEventListener('click', () => void loadAdminRevenue())
 adminRevenueSection.querySelector<HTMLButtonElement>('#admin-reset-revenue').addEventListener('click', async (event) => {
-  const button = event.currentTarget
+  const button = event.currentTarget as HTMLButtonElement
   const status = adminRevenueSection.querySelector<HTMLElement>('#admin-revenue-status')
   const confirmation = 'RESET REVENUS'
   if (window.prompt('Pour remettre les compteurs de revenus et de chansons à zéro, saisis exactement : ' + confirmation) !== confirmation) return
@@ -2948,7 +2948,7 @@ function activateAdminSection(sectionId) {
   })
 }
 adminNavigation.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-admin-section]')
+  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-admin-section]') : null
   if (!button) return
   activateAdminSection(button.dataset.adminSection)
   if (button.dataset.adminSection === 'generations') {
@@ -3035,8 +3035,8 @@ function startAdminStatsListeners(uid) {
   let latestGenerations = null
   let authUsersReady = false
   let authUsersSyncRunning = false
-  const failedSources = new Set()
-  const sourceLabels = { users: 'utilisateurs', visitors: 'visites', generations: 'générations' }
+  const failedSources = new Set<string>()
+  const sourceLabels: Record<string, string> = { users: 'utilisateurs', visitors: 'visites', generations: 'générations' }
   const renderWhenReady = () => {
     if (auth.currentUser?.uid !== uid || verifiedAdminUid !== uid) return
     const ready = latestUsers && latestVisitors && latestGenerations && authUsersReady
@@ -4546,7 +4546,7 @@ function showTrackUnlockDialog() {
 }
 
 let songFeedbackDialog = null
-function getSongFeedbackDialog() {
+function getSongFeedbackDialog(): HTMLDialogElement {
   if (songFeedbackDialog?.isConnected) return songFeedbackDialog
   const dialog = document.createElement('dialog')
   dialog.className = 'song-feedback-dialog'
@@ -5004,7 +5004,7 @@ function openLibraryFullPlayer() {
   syncFullPlayer()
 }
 libraryMiniPlayer.addEventListener('click', (event) => {
-  if (event.target.closest('button,input')) return
+  if (event.target instanceof Element && event.target.closest('button,input')) return
   openLibraryFullPlayer()
 })
 libraryFullPlayer.querySelector<HTMLButtonElement>('.library-full-close').addEventListener('click', () => { libraryFullPlayer.hidden = true })
