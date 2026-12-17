@@ -2,7 +2,7 @@ name: Validate Cloudflare migration
 
 on:
   push:
-    branches: [test]
+    branches: [test, migration/typescript]
   pull_request:
     branches: [test]
 
