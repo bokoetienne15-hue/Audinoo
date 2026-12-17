@@ -788,7 +788,7 @@ const homeMusicSection = homeWorkspacePage.querySelector<HTMLElement>('#home-mus
 const homeNoMusic = homeWorkspacePage.querySelector<HTMLElement>('#home-no-music')
 const homeSearchInput = homeWorkspacePage.querySelector<HTMLElement>('#home-track-search')
 const homeMiniPlayer = homeWorkspacePage.querySelector<HTMLElement>('#home-mini-player')
-const homePlayerAudio = homeWorkspacePage.querySelector<HTMLElement>('#home-player-audio')
+const homePlayerAudio = homeWorkspacePage.querySelector<HTMLAudioElement>('#home-player-audio')
 const homePlayerToggle = homeWorkspacePage.querySelector<HTMLElement>('#home-player-toggle')
 const homePlayerTitle = homeWorkspacePage.querySelector<HTMLElement>('.home-player-title')
 const homePlayerCreator = homeWorkspacePage.querySelector<HTMLElement>('.home-player-creator')
@@ -3644,15 +3644,15 @@ function renderDiscoveryVoiceLibrary() {
   }))
 }
 const discoveryVoiceSourceChoices = document.querySelector<HTMLElement>('#discovery-voice-source-choices')
-const discoveryVoiceSourceForm = document.querySelector<HTMLElement>('#discovery-voice-source-form')
-const discoveryVoiceSource = document.querySelector<HTMLElement>('#discovery-voice-source')
+const discoveryVoiceSourceForm = document.querySelector<HTMLFormElement>('#discovery-voice-source-form')
+const discoveryVoiceSource = document.querySelector<HTMLInputElement>('#discovery-voice-source')
 const discoveryVoiceImportStep = document.querySelector<HTMLElement>('#discovery-voice-import-step')
 const discoveryVoiceRecordStep = document.querySelector<HTMLElement>('#discovery-voice-record-step')
 const discoveryVoiceRecordPreview = document.querySelector<HTMLElement>('#discovery-voice-record-preview')
-const discoveryVoiceValidate = document.querySelector<HTMLElement>('#discovery-voice-validate')
-const discoveryVoiceConsent = document.querySelector<HTMLElement>('#discovery-voice-consent')
-const discoveryVoiceVerificationFile = document.querySelector<HTMLElement>('#discovery-voice-verification-file')
-const discoveryVoiceCreate = document.querySelector<HTMLElement>('#discovery-voice-create')
+const discoveryVoiceValidate = document.querySelector<HTMLButtonElement>('#discovery-voice-validate')
+const discoveryVoiceConsent = document.querySelector<HTMLInputElement>('#discovery-voice-consent')
+const discoveryVoiceVerificationFile = document.querySelector<HTMLInputElement>('#discovery-voice-verification-file')
+const discoveryVoiceCreate = document.querySelector<HTMLButtonElement>('#discovery-voice-create')
 const discoveryVoiceVerificationPreview = document.querySelector<HTMLElement>('#discovery-voice-verification-preview')
 let discoveryVoiceTaskId = ''
 let discoveryVoiceName = 'Ma voix'
@@ -4298,12 +4298,12 @@ discoveryVoiceCreate?.addEventListener('click', async () => {
   }
 })
 
-const studioForm = document.querySelector<HTMLElement>('#studio-form')
-const studioPrompt = document.querySelector<HTMLElement>('#studio-prompt')
-const advancedForm = document.querySelector<HTMLElement>('#advanced-form')
-const advancedPrompt = document.querySelector<HTMLElement>('#advanced-prompt')
-const advancedStyle = document.querySelector<HTMLElement>('#advanced-style')
-const advancedTitle = document.querySelector<HTMLElement>('#advanced-title')
+const studioForm = document.querySelector<HTMLFormElement>('#studio-form')
+const studioPrompt = document.querySelector<HTMLTextAreaElement>('#studio-prompt')
+const advancedForm = document.querySelector<HTMLFormElement>('#advanced-form')
+const advancedPrompt = document.querySelector<HTMLTextAreaElement>('#advanced-prompt')
+const advancedStyle = document.querySelector<HTMLInputElement>('#advanced-style')
+const advancedTitle = document.querySelector<HTMLInputElement>('#advanced-title')
 const creationMode = document.querySelector<HTMLElement>('#creation-mode')
 const simpleSuggestions = document.querySelector<HTMLElement>('#simple-suggestions')
 const creationSuggestionIdeas = [
@@ -4388,7 +4388,7 @@ const libraryPlaybackParking = document.createElement('div')
 libraryPlaybackParking.className = 'library-playback-parking'
 libraryPlaybackParking.setAttribute('aria-hidden', 'true')
 libraryWorkspacePage.append(libraryPlaybackParking)
-let parkedLibraryEntry = null
+let parkedLibraryEntry: HTMLElement | null = null
 let parkedLibraryTaskId = ''
 function parkActiveLibraryEntry() {
   if (!activeLibraryAudio || activeLibraryAudio.paused) return
@@ -4423,10 +4423,10 @@ const libraryMiniPlay = libraryMiniPlayer.querySelector<HTMLElement>('.library-m
 const libraryMiniPrevious = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-previous')
 const libraryMiniNext = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-next')
 const libraryMiniTitle = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-title')
-const libraryMiniSeek = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-seek')
+const libraryMiniSeek = libraryMiniPlayer.querySelector<HTMLInputElement>('.library-mini-seek')
 const libraryMiniCurrent = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-current')
 const libraryMiniDuration = libraryMiniPlayer.querySelector<HTMLElement>('.library-mini-duration')
-let activeLibraryAudio = null
+let activeLibraryAudio: HTMLAudioElement | null = null
 function formatAudioTime(value) {
   if (!Number.isFinite(value) || value < 0) return '0:00'
   const seconds = Math.floor(value)
@@ -4962,7 +4962,7 @@ libraryWorkspacePage.append(libraryFullPlayer)
 const fullCover = libraryFullPlayer.querySelector<HTMLElement>('.library-full-cover')
 const fullTitle = libraryFullPlayer.querySelector<HTMLElement>('.library-full-title')
 const fullVisualizer = libraryFullPlayer.querySelector<HTMLElement>('.library-audio-visualizer')
-const fullSeek = libraryFullPlayer.querySelector<HTMLElement>('.library-full-seek')
+const fullSeek = libraryFullPlayer.querySelector<HTMLInputElement>('.library-full-seek')
 const fullCurrent = libraryFullPlayer.querySelector<HTMLElement>('.library-full-current')
 const fullDuration = libraryFullPlayer.querySelector<HTMLElement>('.library-full-duration')
 const fullPlay = libraryFullPlayer.querySelector<HTMLElement>('.library-full-play')
@@ -5262,7 +5262,7 @@ function renderLibraryGeneration(generation) {
   if (!group.querySelector<HTMLElement>('.library-generation-entry')) group.remove()
   setLibraryView(libraryVideoTab.classList.contains('is-active') ? 'video' : 'music')
 }
-function upsertGenerationCard(container, generation) {
+function upsertGenerationCard(container: HTMLElement, generation: any): HTMLElement {
   let card = [...container.querySelectorAll<HTMLElement>('.generation-card')].find((item) => item.dataset.taskId === generation.taskId)
   if (!card) {
     card = createGenerationCard(generation)
@@ -5361,7 +5361,7 @@ function addGenerationToLibrary(generation) {
   renderLibraryGeneration(generation)
 }
 
-async function pollGeneration(taskId, card) {
+async function pollGeneration(taskId: string, card: HTMLElement): Promise<void> {
   let percent = 10, messageIndex = 0
   const messages = ['Nous composons la production…','Nous créons la mélodie…','Les instruments prennent leur place…','Nous travaillons le mixage…','Nous peaufinons les voix…','Nous préparons les variantes…']
   const percentNode = card.querySelector<HTMLElement>('.generation-progress-percent')
@@ -6010,7 +6010,7 @@ const heroMessages = [
   ]
 ]
 
-function typeText(target, segments, speed = 60, onComplete) {
+function typeText(target: HTMLElement, segments: Array<{ className: string; text: string }>, speed = 60, onComplete?: () => void): void {
   target.innerHTML = segments.map(({ className }) => `<span class="hero-word ${className}"></span>`).join('')
   const words = [...target.querySelectorAll<HTMLElement>('.hero-word')]
   let segmentIndex = 0
@@ -6036,7 +6036,7 @@ function typeText(target, segments, speed = 60, onComplete) {
   tick()
 }
 
-function eraseText(target, speed = 28, onComplete) {
+function eraseText(target: HTMLElement, speed = 28, onComplete?: () => void): void {
   const words = [...target.querySelectorAll<HTMLElement>('.hero-word')]
   let segmentIndex = words.length - 1
 
