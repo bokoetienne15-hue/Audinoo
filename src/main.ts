@@ -1479,7 +1479,7 @@ function renderAdminNotificationRecipients() {
   if ([...adminNotificationRecipient.options].some(option => option.value === selected)) adminNotificationRecipient.value = selected
 }
 adminNotificationRecipient.addEventListener('change', () => {
-  const button = adminNotificationForm.querySelector<HTMLElement>('button[type="submit"]')
+  const button = adminNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   if (button) button.innerHTML = adminNotificationRecipient.value
     ? 'Envoyer à cet utilisateur <span aria-hidden="true">→</span>'
     : 'Publier à tous les utilisateurs <span aria-hidden="true">→</span>'
@@ -2010,7 +2010,7 @@ function renderAdminOnlineUsers() {
     card.append(dot,identity,choose); list.append(card)
   })
 }
-adminPersonalNotificationUser.addEventListener('change', () => { adminPersonalNotificationForm.querySelector<HTMLElement>('button[type="submit"]').disabled = !adminPersonalNotificationUser.selectedOptions.length })
+adminPersonalNotificationUser.addEventListener('change', () => { adminPersonalNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]').disabled = !adminPersonalNotificationUser.selectedOptions.length })
 adminPersonalNotificationForm.addEventListener('submit', async event => {
   event.preventDefault()
   const admin=auth.currentUser
@@ -2182,10 +2182,10 @@ function renderFeedbackInviteUsers() {
     adminFeedbackInviteUsers.add(option)
   })
   if (!users.length) adminFeedbackInviteUsers.add(new Option('Aucun profil correspondant', ''))
-  adminFeedbackInviteForm.querySelector<HTMLElement>('button[type="submit"]').disabled = !adminFeedbackInviteUsers.selectedOptions.length
+  adminFeedbackInviteForm.querySelector<HTMLButtonElement>('button[type="submit"]').disabled = !adminFeedbackInviteUsers.selectedOptions.length
 }
 adminFeedbackInviteSearch.addEventListener('input', renderFeedbackInviteUsers)
-adminFeedbackInviteUsers.addEventListener('change', () => { adminFeedbackInviteForm.querySelector<HTMLElement>('button[type="submit"]').disabled = !adminFeedbackInviteUsers.selectedOptions.length })
+adminFeedbackInviteUsers.addEventListener('change', () => { adminFeedbackInviteForm.querySelector<HTMLButtonElement>('button[type="submit"]').disabled = !adminFeedbackInviteUsers.selectedOptions.length })
 adminFeedbackInviteForm.addEventListener('submit', async event => {
   event.preventDefault()
   const admin = auth.currentUser
@@ -2193,7 +2193,7 @@ adminFeedbackInviteForm.addEventListener('submit', async event => {
   const selected = new Set(Array.from(adminFeedbackInviteUsers.selectedOptions).map(option=>option.value).filter(Boolean))
   const targets = latestAdminUsers.filter(user=>selected.has(user.uid))
   if (!targets.length) { adminFeedbackInviteStatus.textContent = 'Sélectionne au moins un membre.'; return }
-  const submit = adminFeedbackInviteForm.querySelector<HTMLElement>('button[type="submit"]')
+  const submit = adminFeedbackInviteForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   submit.disabled = true
   adminFeedbackInviteStatus.textContent = 'Envoi des invitations…'
   try {
@@ -2736,7 +2736,7 @@ adminGrantCreditsForm.addEventListener('submit', async (event) => {
     adminGrantCreditsStatus.textContent = 'Entre un nombre entier compris entre 1 et 1 000.'
     return
   }
-  const submit = adminGrantCreditsForm.querySelector<HTMLElement>('button[type="submit"]')
+  const submit = adminGrantCreditsForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   if (!window.confirm('Ajouter ' + amount + ' crédit(s) au compte ' + (target.email || target.username || target.uid) + ' ?')) return
   submit.disabled = true
   adminGrantCreditsStatus.textContent = 'Ajout sécurisé des crédits…'
@@ -3526,7 +3526,7 @@ adminWorkspacePage.querySelector<HTMLFormElement>('#admin-notification-form').ad
     adminNotificationStatus.textContent = 'Sélectionne un utilisateur valide ou choisis Tous les utilisateurs.'
     return
   }
-  const submitButton = adminNotificationForm.querySelector<HTMLElement>('button[type="submit"]')
+  const submitButton = adminNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   submitButton.disabled = true
   adminNotificationStatus.textContent = 'Publication…'
   try {
@@ -7332,7 +7332,7 @@ workspaceSidebar.addEventListener('click', (event) => {
 
 studioForm.addEventListener('submit', async (event) => {
   event.preventDefault()
-  await submitGeneration({ prompt: studioPrompt.value, submitButton: studioForm.querySelector<HTMLElement>('button[type="submit"]') })
+  await submitGeneration({ prompt: studioPrompt.value, submitButton: studioForm.querySelector<HTMLButtonElement>('button[type="submit"]') })
 })
 
 creationMode.addEventListener('click', (event) => {
@@ -7340,7 +7340,7 @@ creationMode.addEventListener('click', (event) => {
   if (!button) return
   const isAdvanced = button.dataset.mode === 'advanced'
   creationMode.classList.toggle('is-advanced', isAdvanced)
-  creationMode.querySelectorAll<HTMLElement>('button').forEach((option) => {
+  creationMode.querySelectorAll<HTMLButtonElement>('button').forEach((option) => {
     const isActive = option === button
     option.classList.toggle('is-active', isActive)
     option.setAttribute('aria-pressed', String(isActive))
@@ -7372,7 +7372,7 @@ advancedForm.addEventListener('submit', async (event) => {
     window.setTimeout(() => toast.classList.remove('show'), 3200)
     return
   }
-  await submitGeneration({ prompt, style, title: advancedTitle.value.trim() || 'Création Audinoo', customMode: true, submitButton: advancedForm.querySelector<HTMLElement>('button[type="submit"]') })
+  await submitGeneration({ prompt, style, title: advancedTitle.value.trim() || 'Création Audinoo', customMode: true, submitButton: advancedForm.querySelector<HTMLButtonElement>('button[type="submit"]') })
 })
 
 document.querySelectorAll<HTMLElement>('.studio-suggestions button').forEach((button) => button.addEventListener('click', () => {
@@ -7416,13 +7416,13 @@ menuButton.addEventListener('click', () => {
   mobileMenu.hidden = isOpen
 })
 
-mobileMenu.querySelectorAll<HTMLElement>('a').forEach((link) => link.addEventListener('click', () => {
+mobileMenu.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => link.addEventListener('click', () => {
   menuButton.setAttribute('aria-expanded', 'false')
   menuButton.setAttribute('aria-label', 'Ouvrir les autres pages')
   mobileMenu.hidden = true
 }))
 
-document.querySelectorAll<HTMLElement>('a[href="#create"]').forEach((link) => link.addEventListener('click', (event) => {
+document.querySelectorAll<HTMLAnchorElement>('a[href="#create"]').forEach((link) => link.addEventListener('click', (event) => {
   if (!window.matchMedia('(max-width: 640px)').matches) return
 
   event.preventDefault()
