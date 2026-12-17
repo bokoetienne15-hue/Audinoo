@@ -762,6 +762,7 @@ sidebarModelSection.innerHTML = '<p class="workspace-sidebar-section-label">Mod√
 workspaceSidebar.insertBefore(sidebarModelSection, sidebarFooter)
 const workspaceModelChoice = workspaceSidebar.querySelector<HTMLButtonElement>('#workspace-model-choice')
 const studioWorkspacePage = workspaceLayout.querySelector<HTMLElement>('.workspace-content')
+studioWorkspacePage.classList.add('workspace-studio-page')
 const homeWorkspacePage = document.createElement('section')
 homeWorkspacePage.className = 'workspace-content workspace-home-page'
 homeWorkspacePage.id = 'home-page'
