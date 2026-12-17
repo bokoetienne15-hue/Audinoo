@@ -4040,21 +4040,21 @@ button.discovery-voice-card{display:flex!important;align-items:center!important;
     box-shadow: inset 3px 0 0 #c77cf0, 0 8px 24px rgba(0, 0, 0, .12);
   }
 
-  #workspace .workspace-layout > .workspace-content:not(.workspace-home-page):not(.workspace-page):not(.workspace-pricing-page):not(.workspace-library-page) {
+  #workspace .workspace-studio-page {
     width: 100%;
     max-width: none;
     min-width: 0;
     padding: 58px clamp(36px, 4.2vw, 76px) 112px;
   }
 
-  #workspace .workspace-layout > .workspace-content:not(.workspace-home-page):not(.workspace-page):not(.workspace-pricing-page):not(.workspace-library-page) > h1 {
+  #workspace .workspace-studio-page > h1 {
     max-width: 980px;
     font-size: clamp(48px, 4.1vw, 70px);
     line-height: 1.04;
     letter-spacing: -.065em;
   }
 
-  #workspace .workspace-layout > .workspace-content:not(.workspace-home-page):not(.workspace-page):not(.workspace-pricing-page):not(.workspace-library-page) > .workspace-intro {
+  #workspace .workspace-studio-page > .workspace-intro {
     max-width: 780px;
     margin: 17px 0 34px;
     font-size: 16px;
