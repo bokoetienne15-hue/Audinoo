@@ -4125,8 +4125,8 @@ discoveryVoiceConsent.addEventListener('change', updateDiscoveryVoiceNext)
 attachVoiceRecorder({
   input: discoveryVoiceSource,
   preview: discoveryVoiceRecordPreview,
-  startButton: document.querySelector<HTMLElement>('#discovery-voice-record-start'),
-  stopButton: document.querySelector<HTMLElement>('#discovery-voice-record-stop'),
+  startButton: document.querySelector<HTMLButtonElement>('#discovery-voice-record-start'),
+  stopButton: document.querySelector<HTMLButtonElement>('#discovery-voice-record-stop'),
   countdown: document.querySelector<HTMLElement>('#discovery-voice-countdown'),
   timer: document.querySelector<HTMLElement>('#discovery-voice-record-timer'),
   waveform: document.querySelector<HTMLElement>('#discovery-voice-waveform'),
@@ -4219,8 +4219,8 @@ discoveryVoiceVerificationFile.addEventListener('change', async () => {
 attachVoiceRecorder({
   input: discoveryVoiceVerificationFile,
   preview: discoveryVoiceVerificationPreview,
-  startButton: document.querySelector<HTMLElement>('#discovery-voice-verification-record-start'),
-  stopButton: document.querySelector<HTMLElement>('#discovery-voice-verification-record-stop'),
+  startButton: document.querySelector<HTMLButtonElement>('#discovery-voice-verification-record-start'),
+  stopButton: document.querySelector<HTMLButtonElement>('#discovery-voice-verification-record-stop'),
   countdown: document.querySelector<HTMLElement>('#discovery-voice-verification-countdown'),
   timer: document.querySelector<HTMLElement>('#discovery-voice-verification-record-timer'),
   waveform: document.querySelector<HTMLElement>('#discovery-voice-verification-waveform'),
