@@ -4237,11 +4237,11 @@ button.discovery-voice-card{display:flex!important;align-items:center!important;
     height: 54px;
   }
 
-  #workspace .discovery-voice-card-title h2 {
+  #workspace .discovery-voice-card-title strong {
     font-size: 20px;
   }
 
-  #workspace .discovery-voice-card-title p {
+  #workspace .discovery-voice-card-title small {
     font-size: 13px;
   }
 
