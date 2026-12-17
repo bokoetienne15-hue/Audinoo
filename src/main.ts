@@ -1008,11 +1008,11 @@ async function loadPublishedHome(force = false) {
     const viewerToken = auth.currentUser ? await auth.currentUser.getIdToken() : ''
     const response = await fetch(apiOrigin + '/api/public-tracks', { cache: 'no-store', headers: viewerToken ? { authorization: 'Bearer ' + viewerToken } : {} })
     const responseText = await response.text()
-    let body = {}
-    try { body = responseText ? JSON.parse(responseText) : {} } catch { body = { rawResponse: responseText.slice(0, 500) } }
+    let body: Record<string, any> = {}
+    try { body = responseText ? JSON.parse(responseText) as Record<string, any> : {} } catch { body = { rawResponse: responseText.slice(0, 500) } }
     if (!response.ok) {
       const detail = String(body.message || body.rawResponse || body.error || response.statusText || 'Réponse vide').replace(/[\\r\\n]+/g, ' ').slice(0, 300)
-      const error = new Error(detail)
+      const error = new Error(detail) as Error & { status?: number; statusText?: string; apiDetails?: string }
       error.status = response.status
       error.statusText = response.statusText
       error.apiDetails = body.details || body.code || body.upstreamStatus || ''
@@ -1129,7 +1129,7 @@ function applyWorkspaceTheme(theme) {
 function applyWorkspacePlaybackRate(rate) {
   const normalizedRate = Number(rate)
   const safeRate = [0.75, 1, 1.25, 1.5, 2].includes(normalizedRate) ? normalizedRate : 1
-  document.querySelectorAll<HTMLElement>('audio').forEach((audio) => { audio.playbackRate = safeRate })
+  document.querySelectorAll<HTMLAudioElement>('audio').forEach((audio) => { audio.playbackRate = safeRate })
 }
 document.addEventListener('play', (event) => {
   if (event.target instanceof HTMLAudioElement) event.target.playbackRate = Number(settingsPreferences.playbackRate || 1)
@@ -1409,9 +1409,9 @@ const modelSuggestionStatus = modelWorkspacePage.querySelector<HTMLElement>('#mo
 modelSuggestionForm.addEventListener('submit', async (event) => {
   event.preventDefault()
   const currentUser = auth.currentUser
-  const modelName = modelSuggestionForm.elements.modelName.value.trim()
-  const reason = modelSuggestionForm.elements.reason.value.trim()
-  const submitButton = modelSuggestionForm.querySelector<HTMLElement>('button[type="submit"]')
+  const modelName = (modelSuggestionForm.elements.namedItem('modelName') as HTMLInputElement | null)?.value.trim() || ''
+  const reason = (modelSuggestionForm.elements.namedItem('reason') as HTMLTextAreaElement | null)?.value.trim() || ''
+  const submitButton = modelSuggestionForm.querySelector<HTMLButtonElement>('button[type="submit"]')
   if (!currentUser || modelName.length < 2 || reason.length < 10) return
 
   submitButton.disabled = true
@@ -1670,8 +1670,8 @@ function drawAdminChart(svg, series, color) {
   for (let row = 0; row < 4; row += 1) {
     const y = top + ((height - top - bottom) * row / 3)
     const line = document.createElementNS(ns, 'line')
-    line.setAttribute('x1', left); line.setAttribute('x2', width - right)
-    line.setAttribute('y1', y); line.setAttribute('y2', y)
+    line.setAttribute('x1', String(left)); line.setAttribute('x2', String(width - right))
+    line.setAttribute('y1', String(y)); line.setAttribute('y2', String(y))
     line.setAttribute('class', 'admin-chart-gridline')
     svg.append(line)
   }
@@ -1685,7 +1685,7 @@ function drawAdminChart(svg, series, color) {
   series.forEach((point, index) => {
     if (series.length > 24 && index % Math.ceil(series.length / 12) !== 0 && index !== series.length - 1) return
     const circle = document.createElementNS(ns, 'circle')
-    circle.setAttribute('cx', xAt(index)); circle.setAttribute('cy', yAt(point.value)); circle.setAttribute('r', series.length > 24 ? '2.5' : '3.5')
+    circle.setAttribute('cx', String(xAt(index))); circle.setAttribute('cy', String(yAt(point.value))); circle.setAttribute('r', series.length > 24 ? '2.5' : '3.5')
     circle.setAttribute('class', 'admin-chart-point'); circle.setAttribute('fill', color)
     const title = document.createElementNS(ns, 'title')
     title.textContent = `${point.label} : ${adminNumber(point.value)}`
@@ -1694,7 +1694,7 @@ function drawAdminChart(svg, series, color) {
   const labelIndices = [...new Set([0, Math.floor((series.length - 1) / 3), Math.floor(2 * (series.length - 1) / 3), series.length - 1])]
   labelIndices.forEach((index) => {
     const label = document.createElementNS(ns, 'text')
-    label.setAttribute('x', xAt(index)); label.setAttribute('y', height - 9)
+    label.setAttribute('x', String(xAt(index))); label.setAttribute('y', String(height - 9))
     label.setAttribute('text-anchor', index === 0 ? 'start' : index === series.length - 1 ? 'end' : 'middle')
     label.setAttribute('class', 'admin-chart-label'); label.textContent = series[index].label
     svg.append(label)
@@ -1991,7 +1991,7 @@ function renderAdminOnlineUsers() {
   replaceNodeChildren(adminPersonalNotificationUser)
   registered.forEach(user => { const option = new Option((user.displayName || user.username || 'Utilisateur') + ' · ' + (user.email || user.username || user.uid) + (user.country ? ' · ' + user.country : ''), user.uid); option.selected = previous.has(user.uid); adminPersonalNotificationUser.add(option) })
   if (!registered.length) adminPersonalNotificationUser.add(new Option('Aucun profil enregistré', ''))
-  adminPersonalNotificationForm.querySelector<HTMLElement>('button[type="submit"]').disabled = !adminPersonalNotificationUser.selectedOptions.length
+  adminPersonalNotificationForm.querySelector<HTMLButtonElement>('button[type="submit"]').disabled = !adminPersonalNotificationUser.selectedOptions.length
   replaceNodeChildren(list)
   if (!users.length) { const empty=document.createElement('p'); empty.className='admin-panel-status'; empty.textContent='Aucun utilisateur connecté pour le moment.'; list.append(empty); return }
   users.forEach(user => {
