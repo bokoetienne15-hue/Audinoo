@@ -2017,7 +2017,7 @@ adminPersonalNotificationForm.addEventListener('submit', async event => {
   const targets=latestAdminUsers.filter(user=>ids.includes(user.uid))
   if (!admin || verifiedAdminUid !== admin.uid) { adminPersonalNotificationStatus.textContent='Accès administrateur requis.'; return }
   if (!targets.length) { adminPersonalNotificationStatus.textContent='Sélectionne au moins un profil enregistré.'; return }
-  const title=adminPersonalNotificationForm.elements.title.value.trim(), message=adminPersonalNotificationForm.elements.message.value.trim()
+  const title=(adminPersonalNotificationForm.elements.namedItem('title') as HTMLInputElement).value.trim(), message=(adminPersonalNotificationForm.elements.namedItem('message') as HTMLTextAreaElement).value.trim()
   const submit=adminPersonalNotificationForm.querySelector<HTMLElement>('button[type="submit"]'); submit.disabled=true; adminPersonalNotificationStatus.textContent='Envoi de '+targets.length+' notification(s)…'
   try {
     await Promise.all(targets.map(target=>addDoc(collection(db,'notifications'),{title,message,audience:'user',recipientUid:target.uid,createdBy:admin.uid,createdAt:serverTimestamp()})))
@@ -2135,8 +2135,8 @@ function renderAdminHomeSongs() {
 adminHomeSongForm.addEventListener('submit', async event => {
   event.preventDefault()
   if (!auth.currentUser || verifiedAdminUid !== auth.currentUser.uid) { adminHomeSongStatus.textContent = 'Accès administrateur requis.'; return }
-  const file = adminHomeSongForm.elements.audio.files?.[0]
-  const position = Number(adminHomeSongForm.elements.position.value)
+  const file = (adminHomeSongForm.elements.namedItem('audio') as HTMLInputElement).files?.[0]
+  const position = Number((adminHomeSongForm.elements.namedItem('position') as HTMLInputElement).value)
   if (!file) { adminHomeSongStatus.textContent = 'Choisis un fichier audio.'; return }
   if (file.size > 50 * 1024 * 1024) { adminHomeSongStatus.textContent = 'Le fichier dépasse la limite de 50 Mo.'; return }
   if (!Number.isInteger(position) || position < 1 || position > 1000) { adminHomeSongStatus.textContent = 'La position doit être comprise entre 1 et 1000.'; return }
@@ -2145,7 +2145,7 @@ adminHomeSongForm.addEventListener('submit', async event => {
   try {
     const data = new FormData(adminHomeSongForm)
     const result = await callAudinooApi('/api/admin/home-songs', { method: 'POST', body: data })
-    adminHomeSongForm.reset(); adminHomeSongForm.elements.position.value = '1'; adminHomeSongForm.elements.genre.value = 'Autre'
+    adminHomeSongForm.reset(); (adminHomeSongForm.elements.namedItem('position') as HTMLInputElement).value = '1'; (adminHomeSongForm.elements.namedItem('genre') as HTMLSelectElement).value = 'Autre'
     adminHomeSongStatus.textContent = '« ' + (result.title || 'La chanson') + ' » est publiée sur l’accueil à la position ' + result.position + '.'
     await loadAdminHomeSongs()
     await loadAdminVerifiedSongs()
@@ -2695,8 +2695,8 @@ adminGrantCreditsPanel.className = 'admin-panel admin-credit-control'
 adminGrantCreditsPanel.innerHTML = '<div class="admin-panel-heading"><div><p>GESTE COMMERCIAL</p><h2>Offrir des crédits à un compte</h2></div><span class="admin-credit-state">ADMIN</span></div><p class="admin-panel-status">Recherche un compte par son adresse e-mail ou son identifiant, puis ajoute des crédits utilisables pour créer des chansons. Ces crédits sont ajoutés au solde payant et ne remplacent pas les crédits gratuits.</p><form id="admin-grant-credits-form" class="admin-notification-form"><label for="admin-grant-credits-account">Choisir un utilisateur</label><select id="admin-grant-credits-account" name="account" required><option value="bokoetienne15@gmail.com">bokoetienne15@gmail.com · compte par défaut</option></select><label for="admin-grant-credits-amount">Nombre de crédits à ajouter</label><input id="admin-grant-credits-amount" name="amount" type="number" min="1" max="1000" step="1" value="1" required /><button class="admin-publish-button" type="submit">Ajouter les crédits <span aria-hidden="true">→</span></button><p class="admin-panel-status" id="admin-grant-credits-status" role="status" aria-live="polite"></p></form>'
 adminCreditsSection.append(adminGrantCreditsPanel)
 const adminGrantCreditsForm = adminGrantCreditsPanel.querySelector<HTMLFormElement>('#admin-grant-credits-form')
-const adminGrantCreditsInput = adminGrantCreditsForm.elements.account
-const adminGrantCreditsAmount = adminGrantCreditsForm.elements.amount
+const adminGrantCreditsInput = adminGrantCreditsForm.elements.namedItem('account') as HTMLSelectElement
+const adminGrantCreditsAmount = adminGrantCreditsForm.elements.namedItem('amount') as HTMLInputElement
 const adminGrantCreditsStatus = adminGrantCreditsPanel.querySelector<HTMLElement>('#admin-grant-credits-status')
 function refreshAdminGrantCreditOptions() {
   const preferredEmail = 'bokoetienne15@gmail.com'
@@ -3517,8 +3517,8 @@ adminWorkspacePage.querySelector<HTMLFormElement>('#admin-notification-form').ad
     adminNotificationStatus.textContent = 'Accès administrateur requis.'
     return
   }
-  const title = adminNotificationForm.elements.title.value.trim()
-  const message = adminNotificationForm.elements.message.value.trim()
+  const title = (adminNotificationForm.elements.namedItem('title') as HTMLInputElement).value.trim()
+  const message = (adminNotificationForm.elements.namedItem('message') as HTMLTextAreaElement).value.trim()
   const recipientUid = adminNotificationRecipient.value
   const recipientProfile = recipientUid ? latestAdminUsers.find(item => item.uid === recipientUid) : null
   if (recipientUid && !recipientProfile) {
@@ -4395,7 +4395,7 @@ let parkedLibraryEntry: HTMLElement | null = null
 let parkedLibraryTaskId = ''
 function parkActiveLibraryEntry() {
   if (!activeLibraryAudio || activeLibraryAudio.paused) return
-  const entry = activeLibraryAudio.closest('.library-generation-entry')
+  const entry = activeLibraryAudio.closest<HTMLElement>('.library-generation-entry')
   if (!entry) return
   parkedLibraryTaskId = activeLibraryAudio.closest<HTMLElement>('.library-song-row')?.dataset.libraryTask || entry.querySelector<HTMLElement>('[data-library-task]')?.dataset.libraryTask || ''
   parkedLibraryEntry = entry
