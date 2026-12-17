@@ -233,7 +233,7 @@ export async function createAdminPdfDocument(report) {
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
   })
 
-  const countryStartY = Math.min((((doc as InstanceType<typeof jsPDF> & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || y + 25) + 9, 255)
+  const countryStartY = Math.min((((doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || y + 25) + 9, 255)
   autoTable(doc, {
     startY: countryStartY,
     head: [['Pays', 'ISO', 'Comptes inscrits', 'Part']],
@@ -246,7 +246,7 @@ export async function createAdminPdfDocument(report) {
     columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' } }
   })
 
-  const noteY = (((doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || countryStartY) + 8
+  const noteY = (((doc as typeof doc & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || countryStartY) + 8
   if (noteY + 18 > doc.internal.pageSize.getHeight() - 18) doc.addPage()
   const finalNoteY = noteY + 18 > doc.internal.pageSize.getHeight() - 18 ? 18 : noteY
   doc.setFillColor(247, 244, 250)
