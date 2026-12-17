@@ -3635,7 +3635,7 @@ function renderDiscoveryVoiceLibrary() {
     choice.append(select)
     card.append(icon, info, choice)
     card.addEventListener('click', event => {
-      if (event.target === select || event.target.closest('.discovery-voice-choice')) return
+      if (event.target === select || (event.target instanceof Element && event.target.closest('.discovery-voice-choice'))) return
       if (!select.disabled) select.click()
     })
     card.addEventListener('keydown', event => {
@@ -4804,7 +4804,7 @@ function renderGenerationTracks(container, tracks) {
       return audioLoadPromise
     }
     player.addEventListener('play', async () => {
-      document.querySelectorAll<HTMLElement>('.generation-track audio').forEach(other => { if (other !== player && !other.paused) other.pause() })
+      document.querySelectorAll<HTMLAudioElement>('.generation-track audio').forEach(other => { if (other !== player && !other.paused) other.pause() })
       if (player.dataset.loaded === 'true') return
       if (track.audioUrl.startsWith('/api/')) {
         player.pause()
@@ -6833,7 +6833,7 @@ document.querySelectorAll<HTMLElement>('.auth-trigger, a[href="#signup"], a[href
 document.querySelector<HTMLButtonElement>('.auth-close').addEventListener('click', closeAuth)
 authOverlay.addEventListener('click', (event) => { if (event.target === authOverlay) closeAuth() })
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeAuth() })
-authSwitch.addEventListener('click', (event) => { if (event.target.dataset.authSwitch) openAuth(event.target.dataset.authSwitch) })
+authSwitch.addEventListener('click', (event) => { const target = event.target; if (target instanceof HTMLElement && target.dataset.authSwitch) openAuth(target.dataset.authSwitch) })
 countrySearch.addEventListener('input', () => renderCountryOptions(countrySearch.value))
 countryOptions.addEventListener('click', (event) => {
   const option = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-country-code]') : null
@@ -6911,7 +6911,7 @@ async function completeGoogleSignIn(result, mode, onStep: (step: string) => void
   onStep('ouverture du studio et reprise des étapes obligatoires')
   hasAudinooProfile = true
   closeAuth()
-  const savedProfile = { ...profile, uid: user.uid, displayName: user.displayName || profile.displayName || '' }
+  const savedProfile: Record<string, any> = { ...profile, uid: user.uid, displayName: user.displayName || profile.displayName || '' }
   openProfile(savedProfile, { requireCountry: !savedProfile.countryCode || !savedProfile.country })
   toast.textContent = profile.created
     ? `Compte Audinoo créé avec succès. Ton pseudo est ${profile.username}.`
@@ -7176,7 +7176,7 @@ onAuthStateChanged(auth, async (user) => {
       console.info('[Audinoo signup] Interrupted profile setup recovered', { uid: user.uid, providerId, username: recovered.username })
     }
     hasAudinooProfile = true
-    let savedProfile = { ...profile.data(), uid: user.uid }
+    let savedProfile: Record<string, any> = { ...profile.data(), uid: user.uid }
     if (user.providerData?.some((provider) => provider.providerId === 'google.com')) {
       savedProfile = await syncGoogleProfilePhoto(user, savedProfile)
     }
