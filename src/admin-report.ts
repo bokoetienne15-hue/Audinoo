@@ -233,7 +233,7 @@ export async function createAdminPdfDocument(report) {
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }
   })
 
-  const countryStartY = Math.min((((doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || y + 25) + 9, 255)
+  const countryStartY = Math.min((((doc as InstanceType<typeof jsPDF> & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY) || y + 25) + 9, 255)
   autoTable(doc, {
     startY: countryStartY,
     head: [['Pays', 'ISO', 'Comptes inscrits', 'Part']],
