@@ -2,11 +2,11 @@ const FIREBASE_PROJECT_ID = 'audinoo'
 const FIREBASE_API_KEY = 'AIzaSyCGMhGs0sXgnd4Frv7TZL8dJnn2hAPskYk'
 const TOKEN_ISSUER = 'https://securetoken.google.com/audinoo'
 const CERT_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
-let certCache
+type CertificateCache = { keys: Map<string, CryptoKey>; until: number }\nlet certCache: CertificateCache | undefined
 
-const b64url = (value) => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
-const decodePart = (part) => JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - part.length % 4) % 4)))
-const encode = (value) => b64url(new TextEncoder().encode(JSON.stringify(value)))
+const b64url = (value: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+const decodePart = (part: string): Record<string, any> => JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - part.length % 4) % 4)))
+const encode = (value: unknown) => b64url(new TextEncoder().encode(JSON.stringify(value)))
 
 async function googleKeys() {
   if (certCache && certCache.until > Date.now()) return certCache.keys
@@ -20,7 +20,7 @@ async function googleKeys() {
   return keys
 }
 
-export async function verifyFirebaseToken(token, env) {
+export async function verifyFirebaseToken(token: string, env: Record<string, string | undefined>) {
   const parts = token.split('.')
   if (parts.length !== 3) throw new Error('invalid-token')
   const header = decodePart(parts[0])
@@ -73,8 +73,8 @@ function fromFirestore(value: any = {}): any {
   return null
 }
 function fromFields(fields: Record<string, any> = {}): Record<string, any> { return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromFirestore(v)])) }
-function docPath(path) { return `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` }
-function resourceName(path) { return docPath(path) }
+function docPath(path: string): string { return `projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}` }
+function resourceName(path: string): string { return docPath(path) }
 
 declare global {
   interface Error {
@@ -87,9 +87,9 @@ declare global {
   }
 }
 
-export interface FirestoreRest {
-  runTransaction<T>(callback: (transaction: any) => Promise<T>): Promise<T>;
-  doc(path: string): { path: string };
+type FirestoreDocumentRef = { path: string }\ntype FirestoreTransaction = {\n  get(ref: FirestoreDocumentRef): Promise<{ exists: boolean; data: () => Record<string, any> | null; id: string }>\n  create(ref: FirestoreDocumentRef, data: Record<string, any>): number\n  update(ref: FirestoreDocumentRef, data: Record<string, any>): number\n  delete(ref: FirestoreDocumentRef): number\n}\n\nexport interface FirestoreRest {
+  runTransaction<T>(callback: (transaction: FirestoreTransaction) => Promise<T>): Promise<T>;
+  begin(): Promise<string>;\n  commit(writes: Record<string, any>[], transaction?: string): Promise<unknown>;\n  rollback(transaction: string): Promise<void>;\n  runQuery(query: Record<string, any>, parent?: string): Promise<any>;\n  writeSet(path: string, data: Record<string, any>, update?: boolean): Record<string, any>;\n  get(path: string, transaction?: string): Promise<{ exists: boolean; data: Record<string, any> | null; name?: string }>;\n  doc(path: string): { path: string };
   collection(path: string): any;
   set(path: string, data: Record<string, any>, merge?: boolean): Promise<void>;
   getDocument(path: string): Promise<any>;
@@ -147,16 +147,16 @@ export class FirestoreRest {
   async get(path: string, transaction?: string) {
     const suffix = transaction ? '?transaction=' + encodeURIComponent(transaction) : ''
     try { const d = await this.request(docPath(path) + suffix); return { exists: true, data: fromFields(d.fields), name: d.name } }
-    catch (e) { if (e.status === 404) return { exists: false, data: null }; throw e }
+    catch (e) { if (e instanceof Error && e.status === 404) return { exists: false, data: null }; throw e }
   }
   async begin() { return (await this.request(docPath('') .replace(/documents\/$/, 'documents:beginTransaction'), { method: 'POST', body: JSON.stringify({ options: { readWrite: {} } }) })).transaction }
   async commit(writes: any[], transaction?: string) {
     return this.request(docPath('').replace(/documents\/$/, 'documents:commit'), { method: 'POST', body: JSON.stringify({ writes, ...(transaction ? { transaction } : {}) }) })
   }
-  async rollback(transaction) {
+  async rollback(transaction: string) {
     try { await this.request(docPath('').replace(/documents\/$/, 'documents:rollback'), { method: 'POST', body: JSON.stringify({ transaction }) }) } catch {}
   }
-  async runQuery(structuredQuery, parent = '') {
+  async runQuery(structuredQuery: Record<string, any>, parent = '') {
     return this.request(docPath(parent).replace(/\/$/, '') + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) })
   }
   async identityRequest(path: string, init: RequestInit = {}) {
@@ -188,15 +188,15 @@ export { fromFields, toFirestore, docPath }
 
 FirestoreRest.prototype.runTransaction = async function(callback) {
   const tx = await this.begin()
-  const writes = []
+  const writes: Record<string, any>[] = []
   const transaction = {
-    get: async (ref) => {
+    get: async (ref: FirestoreDocumentRef) => {
       const snap = await this.get(ref.path, tx)
       return { exists: snap.exists, data: () => snap.data, id: ref.path.split('/').pop() }
     },
-    create: (ref, data) => writes.push(this.writeSet(ref.path, data, false)),
-    update: (ref, data) => writes.push(this.writeSet(ref.path, data, true)),
-    delete: (ref) => writes.push({ delete: resourceName(ref.path) })
+    create: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, false)),
+    update: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, true)),
+    delete: (ref: FirestoreDocumentRef) => writes.push({ delete: resourceName(ref.path) })
   }
   try {
     const result = await callback(transaction)
@@ -212,14 +212,14 @@ FirestoreRest.prototype.doc = function(path) { return { path } }
 FirestoreRest.prototype.collection = function(path) {
   const db = this
   return {
-    doc(id) { return db.doc(path + '/' + id) },
-    async orderBy(field, direction = 'asc') {
+    doc(id: string) { return db.doc(path + '/' + id) },
+    async orderBy(field: string, direction: 'asc' | 'desc' = 'asc') {
       return {
-        limit(n) {
+        limit(n: number) {
           return {
             async get() {
               const result = await db.runQuery({ from: [{ collectionId: path.split('/').pop() }], orderBy: [{ field: { fieldPath: field }, direction: direction === 'desc' ? 'DESCENDING' : 'ASCENDING' }], limit: n })
-              const docs = (result || []).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), data: () => fromFields(x.document.fields || {}) }))
+              const docs = (result || []).filter((x: any) => x.document).map((x: any) => ({ id: x.document.name.split('/').pop(), data: () => fromFields(x.document.fields || {}) }))
               return { docs }
             }
           }
