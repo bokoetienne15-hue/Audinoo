@@ -2,7 +2,8 @@ const FIREBASE_PROJECT_ID = 'audinoo'
 const FIREBASE_API_KEY = 'AIzaSyCGMhGs0sXgnd4Frv7TZL8dJnn2hAPskYk'
 const TOKEN_ISSUER = 'https://securetoken.google.com/audinoo'
 const CERT_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
-type CertificateCache = { keys: Map<string, CryptoKey>; until: number }\nlet certCache: CertificateCache | undefined
+type CertificateCache = { keys: Map<string, CryptoKey>; until: number }
+let certCache: CertificateCache | undefined
 
 const b64url = (value: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
 const decodePart = (part: string): Record<string, any> => JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - part.length % 4) % 4)))
@@ -87,9 +88,23 @@ declare global {
   }
 }
 
-type FirestoreDocumentRef = { path: string }\ntype FirestoreTransaction = {\n  get(ref: FirestoreDocumentRef): Promise<{ exists: boolean; data: () => Record<string, any> | null; id: string }>\n  create(ref: FirestoreDocumentRef, data: Record<string, any>): number\n  update(ref: FirestoreDocumentRef, data: Record<string, any>): number\n  delete(ref: FirestoreDocumentRef): number\n}\n\nexport interface FirestoreRest {
+type FirestoreDocumentRef = { path: string }
+type FirestoreTransaction = {
+  get(ref: FirestoreDocumentRef): Promise<{ exists: boolean; data: () => Record<string, any> | null; id: string }>
+  create(ref: FirestoreDocumentRef, data: Record<string, any>): number
+  update(ref: FirestoreDocumentRef, data: Record<string, any>): number
+  delete(ref: FirestoreDocumentRef): number
+}
+
+export interface FirestoreRest {
   runTransaction<T>(callback: (transaction: FirestoreTransaction) => Promise<T>): Promise<T>;
-  begin(): Promise<string>;\n  commit(writes: Record<string, any>[], transaction?: string): Promise<unknown>;\n  rollback(transaction: string): Promise<void>;\n  runQuery(query: Record<string, any>, parent?: string): Promise<any>;\n  writeSet(path: string, data: Record<string, any>, update?: boolean): Record<string, any>;\n  get(path: string, transaction?: string): Promise<{ exists: boolean; data: Record<string, any> | null; name?: string }>;\n  doc(path: string): { path: string };
+  begin(): Promise<string>;
+  commit(writes: Record<string, any>[], transaction?: string): Promise<unknown>;
+  rollback(transaction: string): Promise<void>;
+  runQuery(query: Record<string, any>, parent?: string): Promise<any>;
+  writeSet(path: string, data: Record<string, any>, update?: boolean): Record<string, any>;
+  get(path: string, transaction?: string): Promise<{ exists: boolean; data: Record<string, any> | null; name?: string }>;
+  doc(path: string): { path: string };
   collection(path: string): any;
   set(path: string, data: Record<string, any>, merge?: boolean): Promise<void>;
   getDocument(path: string): Promise<any>;
