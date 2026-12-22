@@ -5,7 +5,12 @@ const CERT_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken
 type CertificateCache = { keys: Map<string, CryptoKey>; until: number }
 let certCache: CertificateCache | undefined
 
-const b64url = (value: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+const b64url = (value: ArrayBuffer | ArrayBufferView) => {
+  const bytes = value instanceof ArrayBuffer
+    ? new Uint8Array(value)
+    : new Uint8Array(value.buffer, value.byteOffset, value.byteLength)
+  return btoa(String.fromCharCode(...bytes)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+}
 const decodePart = (part: string): Record<string, any> => JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - part.length % 4) % 4)))
 const encode = (value: unknown) => b64url(new TextEncoder().encode(JSON.stringify(value)))
 
@@ -207,7 +212,7 @@ FirestoreRest.prototype.runTransaction = async function(callback) {
   const transaction = {
     get: async (ref: FirestoreDocumentRef) => {
       const snap = await this.get(ref.path, tx)
-      return { exists: snap.exists, data: () => snap.data, id: ref.path.split('/').pop() }
+      return { exists: snap.exists, data: () => snap.data, id: ref.path.split('/').pop() || '' }
     },
     create: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, false)),
     update: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, true)),
