@@ -110,11 +110,11 @@ async function userFrom(request, env) {
   const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
   return token ? verifyFirebaseToken(token, env) : null
 }
-function tracksIn(value, output = [], depth = 0) {
+function tracksIn(value: any, output: Record<string, any>[] = [], depth = 0): Record<string, any>[] {
   if (depth > 12 || value == null) return output
   if (Array.isArray(value)) { for (const x of value) tracksIn(x, output, depth + 1); return output }
   if (typeof value !== 'object') return output
-  const firstUrl = (...candidates) => candidates.find(candidate => typeof candidate === 'string' && /^https?:\/\//i.test(candidate.trim()))?.trim() || ''
+  const firstUrl = (...candidates: unknown[]): string => candidates.find((candidate): candidate is string => typeof candidate === 'string' && /^https?:\/\//i.test(candidate.trim()))?.trim() || ''
   const audioCandidate = firstUrl(value.audio_url, value.audioUrl, value.source_audio_url, value.sourceAudioUrl, value.stream_audio_url, value.streamAudioUrl)
   const imageCandidate = firstUrl(value.image_url, value.imageUrl, value.source_image_url, value.sourceImageUrl, value.cover_url, value.coverUrl, value.thumbnail_url, value.thumbnailUrl, value.image, value.cover)
   if (audioCandidate || imageCandidate) {
