@@ -28,7 +28,7 @@ const pages = [
 ]
 
 
-function assert(condition, message) {
+function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error('[Audinoo prerender] ' + message)
 }
 
