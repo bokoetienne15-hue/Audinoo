@@ -1,9 +1,26 @@
+import type { Row, Worksheet } from 'exceljs'
+import type { jsPDF } from 'jspdf'
+
+interface AdminReport {
+  generatedAt: Date
+  generatedLabel: string
+  periodLabel: string
+  countryLabel: string
+  totalUsers: number
+  signupTotal: number
+  previousSignupTotal: number
+  visitorTotal: number
+  previousVisitorTotal: number
+  activity: Array<{ label: string; signups: number; visitors: number }>
+  countries: Array<{ name: string; code?: string | null; count: number }>
+}
+
 const purple = '8C4DE8'
 const ink = '171326'
 const muted = '675F73'
 const white = 'FFFFFF'
 
-function download(blob, filename) {
+function download(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -15,17 +32,17 @@ function download(blob, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500)
 }
 
-function reportFilename(report, extension) {
+function reportFilename(report: AdminReport, extension: string): string {
   return `audinoo-rapport-${report.generatedAt.toISOString().slice(0, 10)}.${extension}`
 }
 
-function growth(current, previous) {
+function growth(current: number, previous: number): string {
   if (!previous) return current ? 'Nouveau (base précédente : 0)' : '0 % (base précédente : 0)'
   const change = (current - previous) / previous
   return `${change > 0 ? '+' : ''}${new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 }).format(change)}`
 }
 
-function styleWorksheetHeader(row) {
+function styleWorksheetHeader(row: Row): void {
   row.height = 26
   row.eachCell((cell) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: purple } }
@@ -34,7 +51,7 @@ function styleWorksheetHeader(row) {
   })
 }
 
-function styleWorksheetTitle(sheet, title, subtitle, columnEnd) {
+function styleWorksheetTitle(sheet: Worksheet, title: string, subtitle: string, columnEnd: number): void {
   sheet.mergeCells(1, 1, 1, columnEnd)
   sheet.getCell('A1').value = title
   sheet.getCell('A1').font = { name: 'Aptos Display', size: 21, bold: true, color: { argb: white } }
@@ -48,7 +65,7 @@ function styleWorksheetTitle(sheet, title, subtitle, columnEnd) {
   sheet.views = [{ state: 'frozen', ySplit: 4 }]
 }
 
-export async function exportAdminExcel(report) {
+export async function exportAdminExcel(report: AdminReport): Promise<void> {
   const ExcelJS = (await import('exceljs')).default
   const workbook = new ExcelJS.Workbook()
   workbook.creator = 'Audinoo — Administration'
@@ -140,7 +157,7 @@ export async function exportAdminExcel(report) {
   download(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), reportFilename(report, 'xlsx'))
 }
 
-function drawTrend(doc, series, x, y, width, height, color) {
+function drawTrend(doc: jsPDF, series: Array<{ value: number }>, x: number, y: number, width: number, height: number, color: [number, number, number]): void {
   if (!series.length) return
   const max = Math.max(1, ...series.map((point) => point.value))
   doc.setDrawColor(229, 224, 237)
@@ -158,7 +175,7 @@ function drawTrend(doc, series, x, y, width, height, color) {
   })
 }
 
-export async function createAdminPdfDocument(report) {
+export async function createAdminPdfDocument(report: AdminReport): Promise<jsPDF> {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')])
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
   const pageWidth = doc.internal.pageSize.getWidth()
@@ -270,7 +287,7 @@ export async function createAdminPdfDocument(report) {
   return doc
 }
 
-export async function exportAdminPdf(report) {
+export async function exportAdminPdf(report: AdminReport): Promise<void> {
   const doc = await createAdminPdfDocument(report)
   doc.save(reportFilename(report, 'pdf'))
 }
