@@ -199,7 +199,7 @@ export async function createAdminPdfDocument(report: AdminReport): Promise<jsPDF
   const cardY = 51
   const cardGap = 5
   const cardWidth = (pageWidth - 2 * margin - 2 * cardGap) / 3
-  const cards = [
+  const cards: Array<[string, number, string]> = [
     ['COMPTES ENREGISTRÉS', report.totalUsers, 'Total actuel'],
     ['INSCRIPTIONS', report.signupTotal, growth(report.signupTotal, report.previousSignupTotal)],
     ['SESSIONS ANONYMES', report.visitorTotal, growth(report.visitorTotal, report.previousVisitorTotal)]
