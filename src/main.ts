@@ -8,6 +8,7 @@ import { addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, l
 import { auth, authPersistenceReady, db, googleProvider } from './firebase.ts'
 
 const app = document.querySelector<HTMLElement>('#app')
+if (!app) throw new Error('Audinoo application root #app is missing')
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
