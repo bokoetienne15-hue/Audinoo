@@ -1,13 +1,19 @@
 import { FirestoreRest, SERVER_TIMESTAMP, verifyFirebaseToken, fromFields } from './firebase-rest.ts'
 
-interface WorkerEnv {
+type R2Bucket = {
+  put: (...args: any[]) => Promise<any>
+  get: (...args: any[]) => Promise<any>
+  list: (...args: any[]) => Promise<any>
+  delete: (...args: any[]) => Promise<any>
+}
+type Fetcher = { fetch: (request: Request) => Promise<Response> }
+interface WorkerEnv extends Record<string, any> {
   AUDIO_BUCKET?: R2Bucket
   ASSETS?: Fetcher
   FEDAPAY_ENVIRONMENT?: string
   FEDAPAY_SECRET_KEY?: string
   PUBLIC_BASE_URL?: string
   SUNOAPI_KEY?: string
-  [key: string]: unknown
 }
 
 type AuthenticatedUser = Record<string, any> & { uid: string; email?: string }
@@ -27,8 +33,9 @@ const FREE_GENERATION_LIMIT = 50
 async function ensureFreeGenerationCounter(db: FirestoreRest): Promise<void> {
   const settingsPath = 'settings/credits'
   const settings = await db.get(settingsPath)
-  if (settings.exists && typeof settings.data.freeGenerationCount === 'number' && typeof settings.data.freeGenerationReservations === 'number' && Object.hasOwn(settings.data, 'freeGenerationCampaignId')) return
-  const rows = await db.runQuery({ from: [{ collectionId: 'generations', allDescendants: true }], limit: 1000 })
+  const settingsData = settings.data || {}
+  if (settings.exists && typeof settingsData.freeGenerationCount === 'number' && typeof settingsData.freeGenerationReservations === 'number' && Object.hasOwn(settingsData, 'freeGenerationCampaignId')) return
+  const rows: any[] = await db.runQuery({ from: [{ collectionId: 'generations', allDescendants: true }], limit: 1000 })
   const existingFreeGenerations = (rows || []).filter(row => {
     const parts = row.document?.name?.split('/documents/')[1]?.split('/') || []
     if (parts.length !== 4 || parts[0] !== 'users' || parts[2] !== 'generations') return false
@@ -48,7 +55,7 @@ async function ensureFreeGenerationCounter(db: FirestoreRest): Promise<void> {
       })
       return
     }
-    const data = current.data()
+    const data = current.data() || {}
     const updates = {
       ...(typeof data.freeGenerationCount !== 'number' ? { freeGenerationCount: seededCount } : {}),
       ...(typeof data.freeGenerationReservations !== 'number' ? { freeGenerationReservations: 0 } : {}),
@@ -62,17 +69,19 @@ async function releaseGenerationReservation(db: FirestoreRest, lockPath: string,
   await db.runTransaction(async tx => {
     const policyRef = db.doc('settings/credits')
     const lock = await tx.get(db.doc(lockPath))
-    if (!lock.exists || lock.data().requestId !== requestId) return
-    const profileRef = lock.data().creditType === 'discovery' ? db.doc('users/' + lock.data().uid) : null
+    const lockData = lock.data()
+    if (!lock.exists || !lockData || lockData.requestId !== requestId) return
+    const profileRef = lockData.creditType === 'discovery' ? db.doc('users/' + lockData.uid) : null
     const [policy, profile] = await Promise.all([
       tx.get(policyRef),
       profileRef ? tx.get(profileRef) : Promise.resolve(null)
     ])
-    if (lock.data().creditType === 'free' && policy.exists && policy.data().freeGenerationCampaignId === lock.data().campaignId) {
-      tx.update(policyRef, { freeGenerationReservations: Math.max(0, Number(policy.data().freeGenerationReservations || 0) - 1) })
+    const policyData = policy.data() || {}
+    if (lockData.creditType === 'free' && policy.exists && policyData.freeGenerationCampaignId === lockData.campaignId) {
+      tx.update(policyRef, { freeGenerationReservations: Math.max(0, Number(policyData.freeGenerationReservations || 0) - 1) })
     }
-    if (lock.data().creditType === 'discovery' && profile?.exists) {
-      const data = profile.data()
+    if (lockData.creditType === 'discovery' && profileRef && profile?.exists && profile.data()) {
+      const data = profile.data() || {}
       const plan = data.discoverySubscription || {}
       const expiry = plan.expiresAt instanceof Date ? plan.expiresAt.getTime() : new Date(plan.expiresAt || 0).getTime()
       if (plan.status === 'active' && Number.isFinite(expiry) && expiry > Date.now()) {
