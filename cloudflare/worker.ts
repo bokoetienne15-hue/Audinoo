@@ -93,7 +93,7 @@ async function releaseGenerationReservation(db: FirestoreRest, lockPath: string,
 }
 async function archiveTracks(env: WorkerEnv, db: FirestoreRest, path: string, tracks: Record<string, any>[], uid: string, taskId: string): Promise<Record<string, any>[]> {
   if (!env.AUDIO_BUCKET || !Array.isArray(tracks)) return tracks || []
-  const saved = []
+  const saved: Record<string, any>[] = []
   for (let i = 0; i < tracks.length; i++) {
     const track = tracks[i] || {}
     if (!track.r2Key && !/^https?:\/\//i.test(track.audioUrl || '')) { saved.push(track); continue }
@@ -311,9 +311,9 @@ async function splitLegacyDiscoveryCredits(db: FirestoreRest, uid: string, profi
   ])
   if ([orderRows, grantRows, generationRows].some(rows => (rows || []).length >= 1000)) return null
   const timestamp = (value: unknown): number => value instanceof Date ? value.getTime() : new Date(typeof value === 'string' || typeof value === 'number' ? value : 0).getTime()
-  const orders = (orderRows || []).filter(row => row.document).map(row => fromFields(row.document.fields || {})).filter(item => item.uid === uid && item.credited === true)
+  const orders = (orderRows || []).filter(row => row.document).map(row => fromFields(row.document?.fields || {})).filter(item => item.uid === uid && item.credited === true)
   const grants = (grantRows || []).filter(row => row.document).map(row => fromFields(row.document.fields || {})).filter(item => item.uid === uid)
-  const generations = (generationRows || []).filter(row => row.document?.name?.includes('/documents/users/' + uid + '/generations/')).map(row => fromFields(row.document.fields || {}))
+  const generations = (generationRows || []).filter(row => row.document?.name?.includes('/documents/users/' + uid + '/generations/')).map(row => fromFields(row.document?.fields || {}))
   const discoveryBefore = orders.filter(item => item.kind === 'discovery_subscription' && item.transactionId !== plan.lastTransactionId && timestamp(item.createdAt) < startedAt).reduce((sum, item) => sum + Math.max(0, Number(item.credits || DISCOVERY_CREDITS)), 0)
   const issuedBefore = orders.filter(item => item.kind !== 'discovery_subscription' && item.kind !== 'track_download' && timestamp(item.createdAt) < startedAt).reduce((sum, item) => sum + Math.max(0, Number(item.credits || 0)), 0)
     + grants.filter(item => timestamp(item.createdAt) < startedAt).reduce((sum, item) => sum + Math.max(0, Number(item.credits || 0)), 0)
@@ -337,7 +337,7 @@ async function accountPlan(request: Request, db: FirestoreRest, user: Authentica
   let profile = await db.get('users/' + user.uid)
   const plan = profile.data?.discoverySubscription || {}
   const active = isDiscoverySubscriptionActive(plan)
-  if (profile.exists && active && !Object.hasOwn(profile.data, 'discoveryCredits')) {
+  if (profile.exists && profile.data && active && !Object.hasOwn(profile.data, 'discoveryCredits')) {
     const split = await splitLegacyDiscoveryCredits(db, user.uid, profile.data)
     const profileRef = db.doc('users/' + user.uid)
     if (split) {
@@ -356,8 +356,8 @@ async function accountPlan(request: Request, db: FirestoreRest, user: Authentica
   const expires = currentPlan.expiresAt instanceof Date ? currentPlan.expiresAt : new Date(currentPlan.expiresAt || 0)
   const now = Date.now()
   const storedVoices = Array.isArray(profile.data?.voiceProfiles) ? profile.data.voiceProfiles : (profile.data?.voiceProfile?.voiceId ? [profile.data.voiceProfile] : [])
-  const allPacks = Array.isArray(profile.data?.voicePacks) ? profile.data.voicePacks : []
-  const packExpiry = pack => pack?.expiresAt instanceof Date ? pack.expiresAt.getTime() : new Date(pack?.expiresAt || 0).getTime()
+  const allPacks: Record<string, any>[] = Array.isArray(profile.data?.voicePacks) ? profile.data.voicePacks : []
+  const packExpiry = (pack: Record<string, any>): number => pack?.expiresAt instanceof Date ? pack.expiresAt.getTime() : new Date(pack?.expiresAt || 0).getTime()
   const voicePacks = allPacks.filter(pack => Number.isFinite(packExpiry(pack)) && packExpiry(pack) > now).map(pack => ({
     packId: String(pack.packId || ''),
     used: Math.max(0, Number(pack.used || 0)),
