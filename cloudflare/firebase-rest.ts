@@ -94,8 +94,14 @@ declare global {
 }
 
 type FirestoreDocumentRef = { path: string }
+type FirestoreSnapshot =
+  | { exists: true; data: Record<string, any>; name?: string }
+  | { exists: false; data: null; name?: string }
+type FirestoreTransactionSnapshot =
+  | { exists: true; data: () => Record<string, any>; id: string }
+  | { exists: false; data: () => null; id: string }
 type FirestoreTransaction = {
-  get(ref: FirestoreDocumentRef): Promise<{ exists: boolean; data: () => Record<string, any> | null; id: string }>
+  get(ref: FirestoreDocumentRef): Promise<FirestoreTransactionSnapshot>
   create(ref: FirestoreDocumentRef, data: Record<string, any>): number
   update(ref: FirestoreDocumentRef, data: Record<string, any>): number
   delete(ref: FirestoreDocumentRef): number
@@ -108,7 +114,7 @@ export interface FirestoreRest {
   rollback(transaction: string): Promise<void>;
   runQuery(query: Record<string, any>, parent?: string): Promise<any>;
   writeSet(path: string, data: Record<string, any>, update?: boolean): Record<string, any>;
-  get(path: string, transaction?: string): Promise<{ exists: boolean; data: Record<string, any> | null; name?: string }>;
+  get(path: string, transaction?: string): Promise<FirestoreSnapshot>;
   doc(path: string): { path: string };
   collection(path: string): any;
   set(path: string, data: Record<string, any>, merge?: boolean): Promise<void>;
@@ -164,7 +170,7 @@ export class FirestoreRest {
       return body
     }
   }
-  async get(path: string, transaction?: string) {
+  async get(path: string, transaction?: string): Promise<FirestoreSnapshot> {
     const suffix = transaction ? '?transaction=' + encodeURIComponent(transaction) : ''
     try { const d = await this.request(docPath(path) + suffix); return { exists: true, data: fromFields(d.fields), name: d.name } }
     catch (e) { if (e instanceof Error && e.status === 404) return { exists: false, data: null }; throw e }
@@ -210,9 +216,12 @@ FirestoreRest.prototype.runTransaction = async function(callback) {
   const tx = await this.begin()
   const writes: Record<string, any>[] = []
   const transaction = {
-    get: async (ref: FirestoreDocumentRef) => {
+    get: async (ref: FirestoreDocumentRef): Promise<FirestoreTransactionSnapshot> => {
       const snap = await this.get(ref.path, tx)
-      return { exists: snap.exists, data: () => snap.data, id: ref.path.split('/').pop() || '' }
+      const id = ref.path.split('/').pop() || ''
+      return snap.exists
+        ? { exists: true, data: () => snap.data, id }
+        : { exists: false, data: () => null, id }
     },
     create: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, false)),
     update: (ref: FirestoreDocumentRef, data: Record<string, any>) => writes.push(this.writeSet(ref.path, data, true)),
