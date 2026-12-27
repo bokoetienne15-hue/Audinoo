@@ -1,6 +1,18 @@
 import { FirestoreRest, SERVER_TIMESTAMP, verifyFirebaseToken, fromFields } from './firebase-rest.ts'
 
-const response = (status, data, extraHeaders = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extraHeaders } })
+interface WorkerEnv {
+  AUDIO_BUCKET?: R2Bucket
+  ASSETS?: Fetcher
+  FEDAPAY_ENVIRONMENT?: string
+  FEDAPAY_SECRET_KEY?: string
+  PUBLIC_BASE_URL?: string
+  SUNOAPI_KEY?: string
+  [key: string]: unknown
+}
+
+type AuthenticatedUser = Record<string, any> & { uid: string; email?: string }
+
+const response = (status: number, data: unknown, extraHeaders: Record<string, string> = {}) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extraHeaders } })
 const FREE_CREDIT_CAMPAIGN_ID = 'audinoo-free-credit-v1'
 const SUNO_GENERATE_URL = 'https://api.sunoapi.org/api/v1/generate'
 const SUNO_STATUS_URL = 'https://api.sunoapi.org/api/v1/generate/record-info'
@@ -12,7 +24,7 @@ const RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 const LIBRARY_CACHE_TTL_MS = 12000
 const libraryResponseCache = new Map()
 const FREE_GENERATION_LIMIT = 50
-async function ensureFreeGenerationCounter(db) {
+async function ensureFreeGenerationCounter(db: FirestoreRest): Promise<void> {
   const settingsPath = 'settings/credits'
   const settings = await db.get(settingsPath)
   if (settings.exists && typeof settings.data.freeGenerationCount === 'number' && typeof settings.data.freeGenerationReservations === 'number' && Object.hasOwn(settings.data, 'freeGenerationCampaignId')) return
@@ -46,7 +58,7 @@ async function ensureFreeGenerationCounter(db) {
     if (Object.keys(updates).length) tx.update(db.doc(settingsPath), updates)
   })
 }
-async function releaseGenerationReservation(db, lockPath, requestId) {
+async function releaseGenerationReservation(db: FirestoreRest, lockPath: string, requestId: string): Promise<void> {
   await db.runTransaction(async tx => {
     const policyRef = db.doc('settings/credits')
     const lock = await tx.get(db.doc(lockPath))
@@ -70,7 +82,7 @@ async function releaseGenerationReservation(db, lockPath, requestId) {
     tx.delete(db.doc(lockPath))
   })
 }
-async function archiveTracks(env, db, path, tracks, uid, taskId) {
+async function archiveTracks(env: WorkerEnv, db: FirestoreRest, path: string, tracks: Record<string, any>[], uid: string, taskId: string): Promise<Record<string, any>[]> {
   if (!env.AUDIO_BUCKET || !Array.isArray(tracks)) return tracks || []
   const saved = []
   for (let i = 0; i < tracks.length; i++) {
@@ -106,7 +118,7 @@ async function archiveTracks(env, db, path, tracks, uid, taskId) {
 }
 
 
-async function userFrom(request, env) {
+async function userFrom(request: Request, env: WorkerEnv): Promise<AuthenticatedUser | null> {
   const token = request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1]
   return token ? verifyFirebaseToken(token, env) : null
 }
@@ -137,17 +149,17 @@ function tracksIn(value: any, output: Record<string, any>[] = [], depth = 0): Re
 }
 const CREDIT_PRICE_XOF = 300
 const CREDIT_QUANTITY = 1
-function fedapayBase(env) {
+function fedapayBase(env: WorkerEnv): string {
   return env.FEDAPAY_ENVIRONMENT === 'sandbox' ? 'https://sandbox-api.fedapay.com/v1' : 'https://api.fedapay.com/v1'
 }
-function fedapayObject(body, key) {
+function fedapayObject(body: Record<string, any>, key: string): any {
   return body?.[key] || body?.data?.[key] || body?.transaction || body?.token || body?.data || body
 }
-function fedapayCheckoutUrl(body) {
+function fedapayCheckoutUrl(body: Record<string, any>): string {
   const payload = body?.['v1/token'] || body?.data?.['v1/token'] || body?.data || body
   return payload?.url || payload?.token?.url || ''
 }
-async function fedapayRequest(env: any, path: string, options: RequestInit = {}) {
+async function fedapayRequest(env: WorkerEnv, path: string, options: RequestInit = {}): Promise<any> {
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   const result = await fetch(fedapayBase(env) + path, {
     ...options,
@@ -161,7 +173,7 @@ async function fedapayRequest(env: any, path: string, options: RequestInit = {})
   }
   return body
 }
-async function createCreditPayment(request, env, db, user) {
+async function createCreditPayment(request: Request, env: WorkerEnv, db: FirestoreRest, user: AuthenticatedUser): Promise<Response> {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!env.FEDAPAY_SECRET_KEY) return response(503, { error: 'fedapay-not-configured' })
   const profile = await db.get('users/' + user.uid)
