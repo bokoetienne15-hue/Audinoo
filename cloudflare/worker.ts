@@ -1,4 +1,4 @@
-import { FirestoreRest, SERVER_TIMESTAMP, verifyFirebaseToken, fromFields } from './firebase-rest.ts'
+import { FirestoreRest, SERVER_TIMESTAMP, verifyFirebaseToken, fromFields, type FirestoreTransaction } from './firebase-rest.ts'
 
 type R2Bucket = {
   put: (...args: any[]) => Promise<any>
@@ -42,7 +42,7 @@ async function ensureFreeGenerationCounter(db: FirestoreRest): Promise<void> {
     return fromFields(row.document.fields || {}).paidCreditUsed !== true
   }).length
   const seededCount = Math.min(FREE_GENERATION_LIMIT, existingFreeGenerations)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const current = await tx.get(db.doc(settingsPath))
     if (!current.exists) {
       tx.create(db.doc(settingsPath), {
@@ -66,7 +66,7 @@ async function ensureFreeGenerationCounter(db: FirestoreRest): Promise<void> {
   })
 }
 async function releaseGenerationReservation(db: FirestoreRest, lockPath: string, requestId: string): Promise<void> {
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const policyRef = db.doc('settings/credits')
     const lock = await tx.get(db.doc(lockPath))
     const lockData = lock.data()
@@ -271,7 +271,7 @@ async function confirmTrackPurchase(env: WorkerEnv, db: FirestoreRest, transacti
   const currency = String(transaction.currency?.iso || transaction.currency?.name || transaction.currency || '').toUpperCase()
   if (amount !== Number(order.data.amount) || currency !== 'XOF') throw new Error('payment-amount-mismatch')
   const generationRef = db.doc('users/' + order.data.uid + '/generations/' + order.data.taskId)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [currentOrder, generation] = await Promise.all([tx.get(orderRef), tx.get(generationRef)])
     if (!currentOrder.exists || !generation.exists) throw new Error('payment-account-not-found')
     if (currentOrder.data().credited === true) return
@@ -341,7 +341,7 @@ async function accountPlan(request: Request, db: FirestoreRest, user: Authentica
     const split = await splitLegacyDiscoveryCredits(db, user.uid, profile.data)
     const profileRef = db.doc('users/' + user.uid)
     if (split) {
-      await db.runTransaction(async tx => {
+      await db.runTransaction(async (tx: FirestoreTransaction) => {
         const current = await tx.get(profileRef)
         if (!current.exists || Object.hasOwn(current.data(), 'discoveryCredits')) return
         const currentPlan = current.data().discoverySubscription || {}
@@ -479,7 +479,7 @@ async function confirmVoicePackPayment(env: WorkerEnv, db: FirestoreRest, transa
   const currency = String(transaction.currency?.iso || transaction.currency?.name || transaction.currency || '').toUpperCase()
   if (Number(transaction.amount) !== VOICE_PACK_PRICE_XOF || currency !== 'XOF') throw new Error('payment-amount-mismatch')
   const profileRef = db.doc('users/' + order.data.uid)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [currentOrder, profile] = await Promise.all([tx.get(orderRef), tx.get(profileRef)])
     if (!currentOrder.exists || !profile.exists) throw new Error('payment-account-not-found')
     if (currentOrder.data().credited === true) return
@@ -501,7 +501,7 @@ async function confirmVoicePackPayment(env: WorkerEnv, db: FirestoreRest, transa
   const remaining = packs.filter(pack => new Date(pack.expiresAt || 0).getTime() > Date.now()).reduce((sum, pack) => sum + Math.max(0, VOICE_PACK_SIZE - Number(pack.used || 0) - Number(pack.reserved || 0)), 0)
   return { status: 'approved', purchased: true, voiceSlotsRemaining: remaining }
 }
-async function createVoiceReactivationPayment(request, env, db, user) {
+async function createVoiceReactivationPayment(request: Request, env: WorkerEnv, db: FirestoreRest, user: AuthenticatedUser): Promise<Response> {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   const profile = await db.get('users/' + user.uid)
@@ -536,7 +536,7 @@ async function createVoiceReactivationPayment(request, env, db, user) {
   if (typeof checkoutUrl !== 'string' || !/^https:\/\//i.test(checkoutUrl)) throw new Error('fedapay-checkout-unavailable')
   return response(200, { checkoutUrl, transactionId })
 }
-async function confirmVoiceReactivationPayment(env, db, transactionId, expectedUid = '') {
+async function confirmVoiceReactivationPayment(env: WorkerEnv, db: FirestoreRest, transactionId: string, expectedUid = ''): Promise<Record<string, any>> {
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   if (!/^\d+$/.test(String(transactionId || ''))) throw new Error('invalid-transaction-id')
   const orderRef = db.doc('fedapayOrders/' + transactionId)
@@ -554,7 +554,7 @@ async function confirmVoiceReactivationPayment(env, db, transactionId, expectedU
   const currency = String(transaction.currency?.iso || transaction.currency?.name || transaction.currency || '').toUpperCase()
   if (Number(transaction.amount) !== VOICE_REACTIVATION_PRICE_XOF || currency !== 'XOF') throw new Error('payment-amount-mismatch')
   const profileRef = db.doc('users/' + order.data.uid)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [currentOrder, profile] = await Promise.all([tx.get(orderRef), tx.get(profileRef)])
     if (!currentOrder.exists || !profile.exists) throw new Error('payment-account-not-found')
     if (currentOrder.data().credited === true) return
@@ -575,7 +575,7 @@ async function confirmVoiceReactivationPayment(env, db, transactionId, expectedU
   })
   return { status: 'approved', reactivated: true, expiresAt: new Date(Date.now() + RETENTION_MS).toISOString() }
 }
-async function confirmDiscoveryPayment(env, db, transactionId, expectedUid = '') {
+async function confirmDiscoveryPayment(env: WorkerEnv, db: FirestoreRest, transactionId: string, expectedUid = ''): Promise<Record<string, any>> {
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   if (!/^\d+$/.test(String(transactionId || ''))) throw new Error('invalid-transaction-id')
   const orderRef = db.doc('fedapayOrders/' + transactionId)
@@ -596,7 +596,7 @@ async function confirmDiscoveryPayment(env, db, transactionId, expectedUid = '')
   const currency = String(transaction.currency?.iso || transaction.currency?.name || transaction.currency || '').toUpperCase()
   if (Number(transaction.amount) !== DISCOVERY_PRICE_XOF || currency !== 'XOF') throw new Error('payment-amount-mismatch')
   const profileRef = db.doc('users/' + order.data.uid)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [currentOrder, profile] = await Promise.all([tx.get(orderRef), tx.get(profileRef)])
     if (!currentOrder.exists || !profile.exists) throw new Error('payment-account-not-found')
     if (currentOrder.data().credited === true) return
@@ -616,12 +616,12 @@ async function confirmDiscoveryPayment(env, db, transactionId, expectedUid = '')
   const refreshed = await db.get(profileRef.path)
   return { status: 'approved', active: true, expiresAt: refreshed.data?.discoverySubscription?.expiresAt || null }
 }
-async function adminActivateDiscovery(request, db, user) {
+async function adminActivateDiscovery(request: Request, db: FirestoreRest, user: AuthenticatedUser): Promise<Response> {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!(await adminAllowed(db, user.uid))) return response(403, { error: 'admin-required' })
   const profileRef = db.doc('users/' + user.uid)
   const now = Date.now()
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const profile = await tx.get(profileRef)
     if (!profile.exists) throw new Error('profile-not-found')
     const current = profile.data().discoverySubscription || {}
@@ -642,7 +642,7 @@ async function adminCancelDiscovery(request, db, user) {
   const lockRef = db.doc('generationLocks/' + user.uid)
   let cancelled = false
   try {
-    await db.runTransaction(async tx => {
+    await db.runTransaction(async (tx: FirestoreTransaction) => {
       const [profile, lock] = await Promise.all([tx.get(profileRef), tx.get(lockRef)])
       if (!profile.exists) throw new Error('profile-not-found')
       if (lock.exists) throw new Error('generation-in-progress')
@@ -746,7 +746,7 @@ async function voiceValidateInfo(request, env, db, user, url) {
 async function releaseVoicePackReservation(db, uid, taskId) {
   const profileRef = db.doc('users/' + uid)
   const taskRef = db.doc('users/' + uid + '/voiceTasks/' + taskId)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [profile, task] = await Promise.all([tx.get(profileRef), tx.get(taskRef)])
     if (!profile.exists || !task.exists || task.data().slotReserved !== true) return
     const packId = String(task.data().voicePackId || '')
@@ -769,7 +769,7 @@ async function voiceCreate(request, env, db, user) {
   if (!verify.exists || verify.data.uid !== user.uid || !Number.isFinite(verifyExpiry) || verifyExpiry <= Date.now()) return response(400, { error: 'voice-verification-not-ready' })
   let reservedPackId = ''
   try {
-    await db.runTransaction(async tx => {
+    await db.runTransaction(async (tx: FirestoreTransaction) => {
       const [profile, task] = await Promise.all([tx.get(profileRef), tx.get(taskRef)])
       if (!profile.exists || !task.exists || task.data().stage !== 'wait_validating') throw new Error('voice-verification-not-ready')
       const now = Date.now()
@@ -819,7 +819,7 @@ async function selectVoiceProfile(request, db, user) {
   if (voiceId.length > 200) return response(400, { error: 'invalid-voice-id' })
   const profileRef = db.doc('users/' + user.uid)
   let selected = null
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const profile = await tx.get(profileRef)
     if (!profile.exists) throw new Error('profile-not-found')
     const data = profile.data()
@@ -871,7 +871,7 @@ async function voiceStatus(request, env, db, user, url) {
       const profileRef = db.doc('users/' + user.uid)
       const taskRef = db.doc('users/' + user.uid + '/voiceTasks/' + taskId)
       let packExpired = false
-      await db.runTransaction(async tx => {
+      await db.runTransaction(async (tx: FirestoreTransaction) => {
         const [profile, currentTask] = await Promise.all([tx.get(profileRef), tx.get(taskRef)])
         if (!profile.exists || !currentTask.exists) throw new Error('voice-task-not-found')
         if (currentTask.data().stage === 'success') return
@@ -938,7 +938,7 @@ async function confirmCreditPayment(env, db, transactionId) {
   const amount = Number(transaction.amount)
   const currency = String(transaction.currency?.iso || transaction.currency?.name || transaction.currency || '').toUpperCase()
   if (amount !== Number(order.data.amount) || currency !== 'XOF') throw new Error('payment-amount-mismatch')
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [currentOrder, profile] = await Promise.all([tx.get(orderRef), tx.get(db.doc('users/' + order.data.uid))])
     if (!currentOrder.exists || !profile.exists) throw new Error('payment-account-not-found')
     if (currentOrder.data().credited === true) return
@@ -987,7 +987,7 @@ async function generate(request, env, db, user) {
   const profile = 'users/' + user.uid, lock = 'generationLocks/' + user.uid, requestId = crypto.randomUUID()
   let campaign = null
   try {
-    await db.runTransaction(async tx => {
+    await db.runTransaction(async (tx: FirestoreTransaction) => {
       const policyRef = db.doc('settings/credits')
       const [p, policy, l] = await Promise.all([tx.get(db.doc(profile)), tx.get(policyRef), tx.get(db.doc(lock))])
       if (!p.exists) throw new Error('profile-not-found')
@@ -1050,7 +1050,7 @@ async function generate(request, env, db, user) {
   }
   const taskId = String(result.data.taskId)
   const expiresAt = new Date(Date.now() + RETENTION_MS)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const policyRef = db.doc('settings/credits')
     const [p,l,policy] = await Promise.all([tx.get(db.doc(profile)),tx.get(db.doc(lock)),tx.get(policyRef)])
     if (!p.exists || !l.exists || l.data().requestId !== requestId) throw new Error('generation-reservation-lost')
@@ -1082,7 +1082,7 @@ async function releaseVideoCredit(db, uid, lockPath) {
   const profileRef = db.doc('users/' + uid), lockRef = db.doc(lockPath), policyRef = db.doc('settings/credits')
   const initialLock = await db.get(lockPath)
   const generationRef = initialLock.exists ? db.doc('users/' + uid + '/generations/' + initialLock.data.taskId) : null
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [profile, lock, policy, generation] = await Promise.all([tx.get(profileRef), tx.get(lockRef), tx.get(policyRef), generationRef ? tx.get(generationRef) : Promise.resolve(null)])
     if (!lock.exists || lock.data().uid !== uid) return
     const creditType = String(lock.data().creditType || 'paid')
@@ -1128,7 +1128,7 @@ async function createVideoForTrack(request, env, db, user) {
   await ensureFreeGenerationCounter(db)
   let existingVideoTaskId = '', sourceTrack = null, alreadyArchived = false
   try {
-    await db.runTransaction(async tx => {
+    await db.runTransaction(async (tx: FirestoreTransaction) => {
       const [profile, generation, lock, policy] = await Promise.all([tx.get(profileRef), tx.get(generationRef), tx.get(lockRef), tx.get(policyRef)])
       if (!profile.exists || !generation.exists) throw new Error('generation-not-found')
       const tracks = Array.isArray(generation.data().tracks) ? generation.data().tracks : []
@@ -1190,7 +1190,7 @@ async function createVideoForTrack(request, env, db, user) {
     return response(payload.code === 429 ? 402 : 502, { error: payload.code === 429 ? 'video-provider-credit-limit' : 'video-provider-rejected-request', providerMessage: String(payload.msg || '').slice(0, 240) })
   }
   const videoTaskId = String(payload.data.taskId)
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [generation, lock, profile, policy] = await Promise.all([tx.get(generationRef), tx.get(lockRef), tx.get(profileRef), tx.get(policyRef)])
     if (!generation.exists || !lock.exists || !profile.exists) throw new Error('video-generation-reservation-lost')
     if (lock.data().creditType === 'free') {
@@ -1213,7 +1213,7 @@ async function createVideoForTrack(request, env, db, user) {
 }
 async function refundFailedVideo(db, uid, path, trackIndex, providerTaskId, message) {
   const profileRef = db.doc('users/' + uid), generationRef = db.doc(path), policyRef = db.doc('settings/credits')
-  await db.runTransaction(async tx => {
+  await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [profile, generation, policy] = await Promise.all([tx.get(profileRef), tx.get(generationRef), tx.get(policyRef)])
     if (!profile.exists || !generation.exists) return
     const tracks = Array.isArray(generation.data().tracks) ? [...generation.data().tracks] : []
@@ -1393,7 +1393,7 @@ async function grantAdminCredits(request, db, user) {
   const profileRef = db.doc('users/' + uid)
   let paidCredits = 0
   try {
-    await db.runTransaction(async tx => {
+    await db.runTransaction(async (tx: FirestoreTransaction) => {
       const profile = await tx.get(profileRef)
       if (!profile.exists) throw new Error('credit-recipient-not-found')
       const current = Math.max(0, Math.floor(Number(profile.data().paidCredits || 0)))
@@ -1761,7 +1761,7 @@ async function trackEngagement(request, db, user) {
   const likePath = trackPath + '/likes/' + user.uid
   const settings = await db.get('publicHomeSettings/engagement')
   const displayMode = settings.data?.displayMode === 'custom' ? 'custom' : 'real'
-  return await db.runTransaction(async tx => {
+  return await db.runTransaction(async (tx: FirestoreTransaction) => {
     const [track, like] = await Promise.all([tx.get(db.doc(trackPath)), tx.get(db.doc(likePath))])
     if (!track.exists || track.data().published !== true) return { error: 'track-not-found' }
     const data = track.data()
@@ -1793,7 +1793,7 @@ async function claimWhatsNewDisplay(request, db, user) {
   const day = String(body.day || '')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return response(400, { error: 'invalid-day' })
   const path = 'users/' + user.uid
-  const result = await db.runTransaction(async tx => {
+  const result = await db.runTransaction(async (tx: FirestoreTransaction) => {
     const profile = await tx.get(db.doc(path))
     if (!profile.exists) return { show: false, count: 0 }
     const data = profile.data()
