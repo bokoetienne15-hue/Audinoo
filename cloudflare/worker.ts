@@ -226,7 +226,7 @@ async function createTrackPurchase(request: Request, env: WorkerEnv, db: Firesto
   if (!track.r2Key && !/^https?:\/\//i.test(track.audioUrl || '')) return response(409, { error: 'audio-not-ready' })
   const profile = await db.get('users/' + user.uid)
   if (!profile.exists) return response(404, { error: 'profile-not-found' })
-  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data.email === 'string' ? profile.data.email : '')
+  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data?.email === 'string' ? profile.data.email : '')
   if (!email) return response(400, { error: 'customer-email-required' })
   const origin = new URL(request.url).origin
   const transactionBody = {
@@ -312,7 +312,7 @@ async function splitLegacyDiscoveryCredits(db: FirestoreRest, uid: string, profi
   if ([orderRows, grantRows, generationRows].some(rows => (rows || []).length >= 1000)) return null
   const timestamp = (value: unknown): number => value instanceof Date ? value.getTime() : new Date(typeof value === 'string' || typeof value === 'number' ? value : 0).getTime()
   const orders = (orderRows || []).filter(row => row.document).map(row => fromFields(row.document?.fields || {})).filter(item => item.uid === uid && item.credited === true)
-  const grants = (grantRows || []).filter(row => row.document).map(row => fromFields(row.document.fields || {})).filter(item => item.uid === uid)
+  const grants = (grantRows || []).filter((row): row is { document: { fields?: Record<string, any> } } => Boolean(row.document)).map(row => fromFields(row.document.fields || {})).filter(item => item.uid === uid)
   const generations = (generationRows || []).filter(row => row.document?.name?.includes('/documents/users/' + uid + '/generations/')).map(row => fromFields(row.document?.fields || {}))
   const discoveryBefore = orders.filter(item => item.kind === 'discovery_subscription' && item.transactionId !== plan.lastTransactionId && timestamp(item.createdAt) < startedAt).reduce((sum, item) => sum + Math.max(0, Number(item.credits || DISCOVERY_CREDITS)), 0)
   const issuedBefore = orders.filter(item => item.kind !== 'discovery_subscription' && item.kind !== 'track_download' && timestamp(item.createdAt) < startedAt).reduce((sum, item) => sum + Math.max(0, Number(item.credits || 0)), 0)
@@ -402,7 +402,7 @@ async function accountPlan(request: Request, db: FirestoreRest, user: Authentica
     selectedVoiceId: selectedVoice?.voiceId || ''
   })
 }
-async function createDiscoveryPayment(request, env, db, user) {
+async function createDiscoveryPayment(request: Request, env: WorkerEnv, db: FirestoreRest, user: AuthenticatedUser): Promise<Response> {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!env.FEDAPAY_SECRET_KEY) return response(503, { error: 'fedapay-not-configured' })
   const profile = await db.get('users/' + user.uid)
@@ -429,7 +429,7 @@ async function createDiscoveryPayment(request, env, db, user) {
   if (typeof checkoutUrl !== 'string' || !/^https:\/\//i.test(checkoutUrl)) throw new Error('fedapay-checkout-unavailable')
   return response(200, { checkoutUrl, transactionId })
 }
-async function createVoicePackPayment(request, env, db, user) {
+async function createVoicePackPayment(request: Request, env: WorkerEnv, db: FirestoreRest, user: AuthenticatedUser): Promise<Response> {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
   if (!env.FEDAPAY_SECRET_KEY) return response(503, { error: 'fedapay-not-configured' })
   const profile = await db.get('users/' + user.uid)
@@ -456,7 +456,7 @@ async function createVoicePackPayment(request, env, db, user) {
   if (typeof checkoutUrl !== 'string' || !/^https:\/\//i.test(checkoutUrl)) throw new Error('fedapay-checkout-unavailable')
   return response(200, { checkoutUrl, transactionId })
 }
-async function confirmVoicePackPayment(env, db, transactionId, expectedUid = '') {
+async function confirmVoicePackPayment(env: WorkerEnv, db: FirestoreRest, transactionId: string, expectedUid = ''): Promise<Record<string, any>> {
   if (!env.FEDAPAY_SECRET_KEY) throw new Error('fedapay-not-configured')
   if (!/^\d+$/.test(String(transactionId || ''))) throw new Error('invalid-transaction-id')
   const orderRef = db.doc('fedapayOrders/' + transactionId)
