@@ -101,7 +101,7 @@ type FirestoreQueryRow = { document?: { name?: string; fields?: Record<string, a
 type FirestoreTransactionSnapshot =
   | { exists: true; data: () => Record<string, any>; id: string }
   | { exists: false; data: () => null; id: string }
-type FirestoreTransaction = {
+export type FirestoreTransaction = {
   get(ref: FirestoreDocumentRef): Promise<FirestoreTransactionSnapshot>
   create(ref: FirestoreDocumentRef, data: Record<string, any>): number
   update(ref: FirestoreDocumentRef, data: Record<string, any>): number
