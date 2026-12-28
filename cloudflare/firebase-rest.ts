@@ -97,6 +97,7 @@ type FirestoreDocumentRef = { path: string }
 type FirestoreSnapshot =
   | { exists: true; data: Record<string, any>; name?: string }
   | { exists: false; data: null; name?: string }
+type FirestoreQueryRow = { document?: { name?: string; fields?: Record<string, any> }; [key: string]: any }
 type FirestoreTransactionSnapshot =
   | { exists: true; data: () => Record<string, any>; id: string }
   | { exists: false; data: () => null; id: string }
@@ -112,7 +113,7 @@ export interface FirestoreRest {
   begin(): Promise<string>;
   commit(writes: Record<string, any>[], transaction?: string): Promise<unknown>;
   rollback(transaction: string): Promise<void>;
-  runQuery(query: Record<string, any>, parent?: string): Promise<any>;
+  runQuery(query: Record<string, any>, parent?: string): Promise<FirestoreQueryRow[]>;
   writeSet(path: string, data: Record<string, any>, update?: boolean): Record<string, any>;
   get(path: string, transaction?: string): Promise<FirestoreSnapshot>;
   doc(path: string): { path: string };
@@ -182,8 +183,9 @@ export class FirestoreRest {
   async rollback(transaction: string) {
     try { await this.request(docPath('').replace(/documents\/$/, 'documents:rollback'), { method: 'POST', body: JSON.stringify({ transaction }) }) } catch {}
   }
-  async runQuery(structuredQuery: Record<string, any>, parent = '') {
-    return this.request(docPath(parent).replace(/\/$/, '') + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) })
+  async runQuery(structuredQuery: Record<string, any>, parent = ''): Promise<FirestoreQueryRow[]> {
+    const result: unknown = await this.request(docPath(parent).replace(/\/$/, '') + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery }) })
+    return Array.isArray(result) ? result as FirestoreQueryRow[] : []
   }
   async identityRequest(path: string, init: RequestInit = {}) {
     const token = await this.accessToken('https://www.googleapis.com/auth/identitytoolkit')
@@ -212,7 +214,7 @@ export class FirestoreRest {
 export const SERVER_TIMESTAMP = Object.freeze({ __serverTimestamp: true })
 export { fromFields, toFirestore, docPath }
 
-FirestoreRest.prototype.runTransaction = async function(callback) {
+FirestoreRest.prototype.runTransaction = async function<T>(this: FirestoreRest, callback: (transaction: FirestoreTransaction) => Promise<T>): Promise<T> {
   const tx = await this.begin()
   const writes: Record<string, any>[] = []
   const transaction = {
