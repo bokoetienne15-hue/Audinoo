@@ -37,19 +37,20 @@ type AudinooApiBody = Record<string, any> & {
   upstreamCode?: string | number | null
 }
 
-function replaceNodeChildren(node, ...children) {
+function replaceNodeChildren(node: Node, ...children: Array<Node | string>): void {
   while (node.firstChild) node.removeChild(node.firstChild)
   children.forEach((child) => {
     node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child)
   })
 }
 
-function exactErrorDetails(error) {
+function exactErrorDetails(error: unknown): string {
   if (!error) return 'Erreur inconnue'
-  const message = typeof error.message === 'string' ? error.message : String(error)
-  const details = typeof error.providerDetails === 'string' && error.providerDetails ? error.providerDetails : ''
-  const code = typeof error.code === 'string' ? `Code : ${error.code}` : ''
-  const status = Number.isFinite(error.status) ? `HTTP ${error.status}` : ''
+  const detailsObject = typeof error === 'object' ? error as Partial<AudinooApiError> : undefined
+  const message = typeof detailsObject?.message === 'string' ? detailsObject.message : String(error)
+  const details = typeof detailsObject?.providerDetails === 'string' && detailsObject.providerDetails ? detailsObject.providerDetails : ''
+  const code = typeof detailsObject?.code === 'string' ? `Code : ${detailsObject.code}` : ''
+  const status = typeof detailsObject?.status === 'number' && Number.isFinite(detailsObject.status) ? `HTTP ${detailsObject.status}` : ''
   return [message, details, code, status].filter(Boolean).join(' · ')
 }
 
