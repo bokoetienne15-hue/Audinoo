@@ -37,9 +37,10 @@ type AudinooApiBody = Record<string, any> & {
   upstreamCode?: string | number | null
 }
 
-function replaceNodeChildren(node: Node, ...children: Array<Node | string>): void {
+function replaceNodeChildren(node: Node, ...children: Array<Node | string | null | undefined>): void {
   while (node.firstChild) node.removeChild(node.firstChild)
   children.forEach((child) => {
+    if (child == null) return
     node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child)
   })
 }
