@@ -2287,7 +2287,18 @@ export default {
       if (url.pathname === '/api/admin/unpublish') return await unpublishTrack(request,db,user)
       if (url.pathname === '/api/admin/delete-generation-track') return await deleteGenerationTrack(request,env,db,user)
       return response(404,{error:'not-found'})
-    } catch (e) {
+    } catch (caughtError) {
+      const e = caughtError as Error & {
+        status?: number
+        code?: string | number
+        service?: string
+        firebaseStatus?: string
+        firestoreStatus?: string
+        providerMessage?: string
+        providerCode?: string | number
+        providerDetails?: string
+        identityStatusText?: string
+      }
       const status = e.message === 'firebase-admin-not-configured' || e.message === 'fedapay-not-configured' ? 503 : e.message === 'invalid-token' ? 401 : e.status === 429 ? 429 : 500
       if (status >= 500) console.error('[Audinoo Cloudflare]',e)
       if (url.pathname.startsWith('/api/credits/')) {
