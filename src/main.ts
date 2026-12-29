@@ -7026,7 +7026,7 @@ authForm.addEventListener('submit', async (event) => {
         accountCreated = true
         void recordAcquisitionEvent('auth_account_created', 'Compte Firebase Authentication créé')
       } catch (error) {
-        if (error.code !== 'auth/email-already-in-use') throw error
+        if (!(error instanceof Error) || !('code' in error) || error.code !== 'auth/email-already-in-use') throw error
         // The previous signup may have created Auth successfully before a later
         // Firestore step failed. Verify the same password, then resume that UID.
         operationStep = 'reconnexion au compte existant après inscription interrompue'
