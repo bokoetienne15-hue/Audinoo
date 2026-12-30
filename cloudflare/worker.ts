@@ -407,7 +407,7 @@ async function createDiscoveryPayment(request: Request, env: WorkerEnv, db: Fire
   if (!env.FEDAPAY_SECRET_KEY) return response(503, { error: 'fedapay-not-configured' })
   const profile = await db.get('users/' + user.uid)
   if (!profile.exists) return response(404, { error: 'profile-not-found' })
-  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data.email === 'string' ? profile.data.email : '')
+  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data?.email === 'string' ? profile.data.email : '')
   if (!email) return response(400, { error: 'customer-email-required' })
   const origin = new URL(request.url).origin
   const created = await fedapayRequest(env, '/transactions', { method: 'POST', body: JSON.stringify({
@@ -434,7 +434,7 @@ async function createVoicePackPayment(request: Request, env: WorkerEnv, db: Fire
   if (!env.FEDAPAY_SECRET_KEY) return response(503, { error: 'fedapay-not-configured' })
   const profile = await db.get('users/' + user.uid)
   if (!profile.exists) return response(404, { error: 'profile-not-found' })
-  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data.email === 'string' ? profile.data.email : '')
+  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data?.email === 'string' ? profile.data.email : '')
   if (!email) return response(400, { error: 'customer-email-required' })
   const origin = new URL(request.url).origin
   const created = await fedapayRequest(env, '/transactions', { method: 'POST', body: JSON.stringify({
@@ -514,7 +514,7 @@ async function createVoiceReactivationPayment(request: Request, env: WorkerEnv, 
     return Number.isFinite(expiry) && expiry <= now && Number(pack.used || 0) > 0 && voices.some(voice => String(voice.packId || '') === String(pack.packId || '') && voice.voiceId)
   }).sort((a,b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())[0]
   if (!expiredPack) throw new Error('voice-reactivation-unavailable')
-  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data.email === 'string' ? profile.data.email : '')
+  const email = typeof user.email === 'string' && user.email ? user.email : (typeof profile.data?.email === 'string' ? profile.data.email : '')
   if (!email) throw new Error('customer-email-required')
   const origin = new URL(request.url).origin
   const created = await fedapayRequest(env, '/transactions', { method: 'POST', body: JSON.stringify({
@@ -633,7 +633,7 @@ async function adminActivateDiscovery(request: Request, db: FirestoreRest, user:
     })
   })
   const updated = await db.get(profileRef.path)
-  return response(200, { active: true, expiresAt: updated.data.discoverySubscription.expiresAt, discoveryCredits: Math.max(0, Number(updated.data.discoveryCredits || 0)) })
+  return response(200, { active: true, expiresAt: updated.data?.discoverySubscription?.expiresAt ?? null, discoveryCredits: Math.max(0, Number(updated.data?.discoveryCredits || 0)) })
 }
 async function adminCancelDiscovery(request, db, user) {
   if (request.method !== 'POST') return response(405, { error: 'method-not-allowed' })
@@ -667,7 +667,7 @@ async function adminCancelDiscovery(request, db, user) {
       cancelled = true
     })
   } catch (error) {
-    if (error.message === 'generation-in-progress') return response(409, { error: 'generation-in-progress' })
+    if (error instanceof Error && error.message === 'generation-in-progress') return response(409, { error: 'generation-in-progress' })
     throw error
   }
   const updated = await db.get(profileRef.path)
@@ -788,8 +788,8 @@ async function voiceCreate(request, env, db, user) {
       tx.update(taskRef, { voiceName: requestedVoiceName, stage: 'creating-requested', voicePackId: reservedPackId, slotReserved: true },)
     })
   } catch (error) {
-    if (error.message === 'voice-pack-required') return response(402, { error: 'voice-pack-required' })
-    if (error.message === 'voice-verification-not-ready') return response(409, { error: error.message })
+    if (error instanceof Error && error.message === 'voice-pack-required') return response(402, { error: 'voice-pack-required' })
+    if (error instanceof Error && error.message === 'voice-verification-not-ready') return response(409, { error: error.message })
     throw error
   }
   let result, payload
