@@ -379,7 +379,7 @@ async function accountPlan(request: Request, db: FirestoreRest, user: Authentica
     ? storedVoices.filter(voice => String(voice.packId || '') === String(reactivationPack.packId || '') && voice.voiceId)
       .map(item => ({ voiceId: String(item.voiceId), name: String(item.name || 'Ma voix'), createdAt: item.createdAt || null, expiresAt: item.expiresAt || null, packId: item.packId || null }))
     : []
-  const requestedVoiceId = Object.prototype.hasOwnProperty.call(profile.data || {}, 'selectedVoiceId') ? String(profile.data.selectedVoiceId || '') : String(profile.data?.voiceProfile?.voiceId || '')
+  const requestedVoiceId = Object.prototype.hasOwnProperty.call(profile.data || {}, 'selectedVoiceId') ? String(profile.data?.selectedVoiceId || '') : String(profile.data?.voiceProfile?.voiceId || '')
   const selectedVoice = voiceProfiles.find(item => item.voiceId === requestedVoiceId) || null
   const voiceSlotsRemaining = voicePacks.reduce((sum, pack) => sum + Math.max(0, VOICE_PACK_SIZE - pack.used - pack.reserved), 0)
   if (selectedVoice?.voiceId !== requestedVoiceId) {
