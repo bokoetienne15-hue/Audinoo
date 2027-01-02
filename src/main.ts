@@ -6943,18 +6943,21 @@ function openChromeForGoogleSignup() {
   window.location.href = intentUrl
 }
 
-googleButton.addEventListener('click', async () => {
+if (googleButton) googleButton.addEventListener('click', async () => {
   if (authMode === 'signup') void recordAcquisitionEvent('google_signup_started', 'Bouton Continuer avec Google')
   const label = googleButton.querySelector<HTMLElement>('span')
-  const defaultLabel = label.textContent
+  if (!label) return
+  const defaultLabel = label.textContent ?? ''
 
   if (isEmbeddedSocialBrowser()) {
-    authBrowserGuidance.textContent = isIOSDevice()
-      ? 'Ouvre cette page dans Safari pour utiliser Google, ou inscris-toi avec ton e-mail ci-dessous.'
-      : /Android/i.test(navigator.userAgent || '')
-        ? 'Si Chrome ne s’ouvre pas, appuie sur les trois points ⋮ en haut, puis sur « Ouvrir dans le navigateur ». Ou inscris-toi avec ton e-mail ci-dessous.'
-        : 'Ouvre cette page dans ton navigateur habituel pour utiliser Google, ou inscris-toi avec ton e-mail ci-dessous.'
-    authBrowserGuidance.hidden = false
+    if (authBrowserGuidance) {
+      authBrowserGuidance.textContent = isIOSDevice()
+        ? 'Ouvre cette page dans Safari pour utiliser Google, ou inscris-toi avec ton e-mail ci-dessous.'
+        : /Android/i.test(navigator.userAgent || '')
+          ? 'Si Chrome ne s’ouvre pas, appuie sur les trois points ⋮ en haut, puis sur « Ouvrir dans le navigateur ». Ou inscris-toi avec ton e-mail ci-dessous.'
+          : 'Ouvre cette page dans ton navigateur habituel pour utiliser Google, ou inscris-toi avec ton e-mail ci-dessous.'
+      authBrowserGuidance.hidden = false
+    }
     if (/Android/i.test(navigator.userAgent || '')) openChromeForGoogleSignup()
     return
   }
